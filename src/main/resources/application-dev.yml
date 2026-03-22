@@ -1,0 +1,14 @@
+spring:
+  jpa:
+    show-sql: true
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        format_sql: true
+
+logging:
+  level:
+    com.course.ideology: DEBUG
+    org.hibernate.SQL: DEBUG
+    org.springframework.security: DEBUG

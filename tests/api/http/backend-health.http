@@ -1,0 +1,84 @@
+### Course Ideology Platform — Backend API Smoke Tests
+### Use with IntelliJ HTTP Client or VS Code REST Client
+
+@baseUrl = http://localhost:8080
+
+# ------------------------------------------------------------------
+# Health endpoints (no auth required)
+# ------------------------------------------------------------------
+
+### Spring Boot Actuator health
+GET {{baseUrl}}/actuator/health
+Accept: application/json
+
+###
+
+### Custom system health
+GET {{baseUrl}}/api/v1/system/health
+Accept: application/json
+
+###
+
+### System config status
+GET {{baseUrl}}/api/v1/system/config-status
+Accept: application/json
+
+###
+
+# ------------------------------------------------------------------
+# Auth endpoints
+# ------------------------------------------------------------------
+
+### Login — admin account
+# @name loginAdmin
+POST {{baseUrl}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "Admin@123456"
+}
+
+###
+
+### Login — demo teacher
+# @name loginTeacher
+POST {{baseUrl}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "username": "teacher_demo",
+  "password": "Teacher@123456"
+}
+
+###
+
+### Login — demo student
+POST {{baseUrl}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "username": "student_demo",
+  "password": "Student@123456"
+}
+
+###
+
+### Get current user (requires token from login above)
+# Replace <token> with actual JWT from login response
+GET {{baseUrl}}/api/v1/auth/me
+Authorization: Bearer <token>
+Accept: application/json
+
+###
+
+### Login with wrong password — expect 401
+POST {{baseUrl}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "wrongpassword"
+}
+
+###

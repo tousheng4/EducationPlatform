@@ -1,0 +1,47 @@
+# Test profile configuration
+# Active when: SPRING_PROFILES_ACTIVE=test or @ActiveProfiles("test") in test classes
+# For unit and integration tests — typically uses the real SQL Server test DB or a lightweight setup.
+
+spring:
+  flyway:
+    enabled: false
+
+  datasource:
+    # Default: H2 in-memory so `mvn test` works without SQL Server. Override with env for integration runs.
+    url: ${SPRING_DATASOURCE_URL:jdbc:h2:mem:course_ideology_test;DB_CLOSE_DELAY=-1;MODE=MSSQLServer;DATABASE_TO_LOWER=FALSE}
+    username: ${SPRING_DATASOURCE_USERNAME:}
+    password: ${SPRING_DATASOURCE_PASSWORD:}
+    driver-class-name: ${SPRING_DATASOURCE_DRIVER:org.h2.Driver}
+
+  jpa:
+    hibernate:
+      ddl-auto: create-drop     # Recreate schema for each test run
+    show-sql: false             # Reduce test output noise
+    properties:
+      hibernate:
+        dialect: ${SPRING_JPA_HIBERNATE_DIALECT:org.hibernate.dialect.H2Dialect}
+
+  # Disable async task executor in tests for predictable execution
+  task:
+    execution:
+      pool:
+        core-size: 1
+        max-size: 2
+
+logging:
+  level:
+    root: WARN
+    com.course.ideology.educationplatform: INFO
+    org.hibernate.SQL: WARN
+
+# Use short token expiry in tests
+app:
+  jwt:
+    secret: test-jwt-secret-not-for-production-use-only
+    expiration-minutes: 5
+
+  ai-service:
+    base-url: http://localhost:8000
+    internal-key: test-internal-key
+    connect-timeout-ms: 1000
+    read-timeout-ms: 5000

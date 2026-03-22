@@ -1,0 +1,22 @@
+FROM eclipse-temurin:17-jdk-jammy AS build
+WORKDIR /build
+COPY .mvn .mvn
+COPY mvnw mvnw.cmd pom.xml ./
+RUN chmod +x mvnw
+RUN ./mvnw dependency:go-offline -q
+
+COPY src ./src
+RUN ./mvnw package -DskipTests -q
+
+FROM eclipse-temurin:17-jre-jammy
+WORKDIR /app
+
+# Force UTF-8 for all JVM operations on Windows/Linux
+ENV JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8"
+ENV TZ=Asia/Shanghai
+
+COPY --from=build /build/target/*.jar app.jar
+
+EXPOSE 8080
+
+ENTRYPOINT ["java", "-jar", "app.jar"]

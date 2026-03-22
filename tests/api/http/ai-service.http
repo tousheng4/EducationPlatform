@@ -1,0 +1,118 @@
+### Course Ideology Platform — AI Service API Smoke Tests
+### Use with IntelliJ HTTP Client or VS Code REST Client
+
+@aiBaseUrl = http://localhost:8000
+@internalKey = dev-internal-key-change-in-prod
+
+# ------------------------------------------------------------------
+# Health endpoint (no auth)
+# ------------------------------------------------------------------
+
+### AI Service health check
+GET {{aiBaseUrl}}/health
+Accept: application/json
+
+###
+
+# ------------------------------------------------------------------
+# Document processing (requires X-Internal-Key)
+# ------------------------------------------------------------------
+
+### Process document — valid request (expect 202)
+POST {{aiBaseUrl}}/internal/rag/documents/process
+Content-Type: application/json
+X-Internal-Key: {{internalKey}}
+
+{
+  "requestId": "test-req-001",
+  "resourceId": 1,
+  "storagePath": "storage/uploads/test.pdf",
+  "fileName": "软件工程导论第一章.pdf",
+  "mimeType": "application/pdf",
+  "language": "zh",
+  "courseId": 1,
+  "sectionId": 1,
+  "chunkSize": 512,
+  "chunkOverlap": 64
+}
+
+###
+
+### Process document — duplicate requestId (expect 409)
+POST {{aiBaseUrl}}/internal/rag/documents/process
+Content-Type: application/json
+X-Internal-Key: {{internalKey}}
+
+{
+  "requestId": "test-req-001",
+  "resourceId": 1,
+  "storagePath": "storage/uploads/test.pdf",
+  "fileName": "test.pdf",
+  "mimeType": "application/pdf",
+  "language": "zh",
+  "courseId": 1
+}
+
+###
+
+### Process document — wrong key (expect 401)
+POST {{aiBaseUrl}}/internal/rag/documents/process
+Content-Type: application/json
+X-Internal-Key: wrong-key
+
+{
+  "requestId": "test-req-999",
+  "resourceId": 1,
+  "storagePath": "storage/uploads/test.pdf",
+  "fileName": "test.pdf",
+  "mimeType": "application/pdf",
+  "language": "zh",
+  "courseId": 1
+}
+
+###
+
+# ------------------------------------------------------------------
+# Chat answer (requires X-Internal-Key)
+# ------------------------------------------------------------------
+
+### Chat answer — basic question (expect 200)
+POST {{aiBaseUrl}}/internal/rag/chat/answer
+Content-Type: application/json
+X-Internal-Key: {{internalKey}}
+
+{
+  "requestId": "chat-req-001",
+  "courseId": 1,
+  "userId": 3,
+  "sessionId": 1,
+  "question": "什么是软件工程的工匠精神？",
+  "historyMessages": [],
+  "retrievalEnabled": true,
+  "topK": 5,
+  "traceEnabled": false
+}
+
+###
+
+### Chat answer — with history context
+POST {{aiBaseUrl}}/internal/rag/chat/answer
+Content-Type: application/json
+X-Internal-Key: {{internalKey}}
+
+{
+  "requestId": "chat-req-002",
+  "courseId": 1,
+  "userId": 3,
+  "sessionId": 1,
+  "question": "能详细介绍一下这个概念吗？",
+  "historyMessages": [
+    { "role": "user", "content": "什么是软件工程的工匠精神？" },
+    { "role": "assistant", "content": "工匠精神是指..." }
+  ],
+  "retrievalEnabled": true,
+  "topK": 3,
+  "traceEnabled": true
+}
+
+###

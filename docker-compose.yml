@@ -1,0 +1,156 @@
+version: "3.9"
+
+# =============================================================
+# Course Ideology Platform — Docker Compose
+# Phase 2: Development and demo environment
+#
+# Usage:
+#   1. Copy .env.example to .env and fill in values
+#   2. Run: .\scripts\init\create-storage-dirs.ps1
+#   3. Run: docker-compose up -d
+#   4. Wait ~30s for SQL Server, then: .\scripts\init\create-admin.ps1
+#
+# Storage note: ./storage is mounted as a shared volume.
+# Use English-only paths — avoid Chinese characters in volume mount paths.
+# =============================================================
+
+services:
+
+  # ------------------------------------------------------------------
+  # SQL Server 2022
+  # ------------------------------------------------------------------
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: cip-sqlserver
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${SQLSERVER_PASSWORD}
+      MSSQL_PID: "Developer"
+      MSSQL_COLLATION: "SQL_Latin1_General_CP1_CI_AS"
+    ports:
+      - "${SQLSERVER_PORT:-1433}:1433"
+    volumes:
+      - sqlserver-data:/var/opt/mssql
+    healthcheck:
+      test: >
+        /opt/mssql-tools18/bin/sqlcmd
+        -S localhost -U test -P "${SQLSERVER_PASSWORD}"
+        -C -Q "SELECT 1" || exit 1
+      interval: 20s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+    restart: unless-stopped
+
+  # ------------------------------------------------------------------
+  # Java Spring Boot Backend
+  # Source: project root (Dockerfile.backend)
+  # ------------------------------------------------------------------
+  backend-java:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    container_name: cip-backend
+    env_file:
+      - .env
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-prod}
+      SQLSERVER_HOST: sqlserver
+      SQLSERVER_PORT: 1433
+      AI_SERVICE_BASE_URL: http://ai-service-python:${AI_SERVICE_PORT:-8000}
+      FILE_STORAGE_ROOT: /app/storage
+      JAVA_TOOL_OPTIONS: "-Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -Duser.timezone=Asia/Shanghai"
+      TZ: ${TZ:-Asia/Shanghai}
+    ports:
+      - "${BACKEND_PORT:-8080}:8080"
+    volumes:
+      - ./storage:/app/storage
+      - ./logs/backend:/app/logs
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8080/actuator/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    restart: unless-stopped
+
+  # ------------------------------------------------------------------
+  # Python FastAPI AI Service
+  # Source: ai-service/
+  # ------------------------------------------------------------------
+  ai-service-python:
+    build:
+      context: ./ai-service
+      dockerfile: Dockerfile
+    container_name: cip-ai
+    env_file:
+      - .env
+    environment:
+      APP_ENV: ${APP_ENV:-prod}
+      AI_SERVICE_PORT: 8000
+      UPLOAD_ROOT_DIR: /app/storage/uploads
+      PROCESSED_ROOT_DIR: /app/storage/processed
+      VECTOR_INDEX_DIR: /app/storage/vector_index
+      PREVIEW_ROOT_DIR: /app/storage/previews
+      PYTHONUTF8: "1"
+      PYTHONIOENCODING: "utf-8"
+      TZ: ${TZ:-Asia/Shanghai}
+    ports:
+      - "${AI_SERVICE_PORT:-8000}:8000"
+    volumes:
+      - ./storage:/app/storage
+      - ./logs/ai-service:/app/logs
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8000/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+
+  # ------------------------------------------------------------------
+  # Frontend (Vite dev server — for dev/demo only)
+  # For production: build static files and serve via Nginx instead.
+  # ------------------------------------------------------------------
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      target: dev
+    container_name: cip-frontend
+    env_file:
+      - .env
+    environment:
+      VITE_API_BASE_URL: http://localhost:${BACKEND_PORT:-8080}/api/v1
+    ports:
+      - "${FRONTEND_PORT:-5173}:5173"
+    depends_on:
+      - backend-java
+    restart: unless-stopped
+
+  # ------------------------------------------------------------------
+  # Nginx reverse proxy (optional — enable for production-like setup)
+  # Uncomment to use a single port (80) for all traffic.
+  # ------------------------------------------------------------------
+  # nginx:
+  #   image: nginx:1.25-alpine
+  #   container_name: cip-nginx
+  #   ports:
+  #     - "80:80"
+  #   volumes:
+  #     - ./infra/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+  #     - ./frontend/dist:/usr/share/nginx/html:ro
+  #   depends_on:
+  #     - backend-java
+  #     - ai-service-python
+  #   restart: unless-stopped
+
+volumes:
+  sqlserver-data:
+    name: cip-sqlserver-data

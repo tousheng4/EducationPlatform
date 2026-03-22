@@ -1,0 +1,85 @@
+HELP.md
+target/
+.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+### STS ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+### IntelliJ IDEA ###
+.idea
+*.iws
+*.iml
+*.ipr
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+### VS Code ###
+.vscode/
+
+# ==============================================================
+# Course Ideology Platform — Project-specific gitignore rules
+# ==============================================================
+
+# Environment files (never commit real secrets)
+.env
+.env.local
+*.env.local
+
+# Runtime storage (created by create-storage-dirs.ps1)
+storage/uploads/*
+storage/previews/*
+storage/processed/*
+storage/exports/*
+storage/vector_index/*
+!storage/**/.gitkeep
+storage/logs/
+
+# Application logs
+logs/
+*.log
+
+# Python virtual environments
+ai-service/.venv/
+ai-service/venv/
+ai-service/__pycache__/
+ai-service/**/__pycache__/
+ai-service/**/*.pyc
+ai-service/**/*.pyo
+ai-service/.pytest_cache/
+ai-service/*.egg-info/
+
+# Frontend build output and dependencies
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Java / Maven
+target/
+*.class
+*.jar
+!.mvn/wrapper/maven-wrapper.jar
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Temp files from scripts
+*.tmp
+*.bak

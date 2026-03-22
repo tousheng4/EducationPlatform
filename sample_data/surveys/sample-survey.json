@@ -1,0 +1,49 @@
+{
+  "_comment": "Sample survey structure for import/reference. Field names in English (camelCase).",
+  "title": "第三章课后学习反馈",
+  "description": "请对本章教学内容和思政融合效果进行评价，您的反馈将帮助我们改进教学质量。",
+  "isAnonymous": true,
+  "courseCode": "SE101",
+  "questions": [
+    {
+      "type": "SINGLE_CHOICE",
+      "questionText": "您对本章《软件设计原则》的整体掌握程度如何？",
+      "sortOrder": 1,
+      "required": true,
+      "options": [
+        { "value": "A", "label": "完全掌握，能独立应用" },
+        { "value": "B", "label": "基本掌握，部分内容需要复习" },
+        { "value": "C", "label": "掌握较少，需要大量复习" },
+        { "value": "D", "label": "几乎不理解" }
+      ]
+    },
+    {
+      "type": "MULTIPLE_CHOICE",
+      "questionText": "在本章的课程思政内容中，以下哪些方面让您印象深刻？（可多选）",
+      "sortOrder": 2,
+      "required": false,
+      "options": [
+        { "value": "A", "label": "工匠精神的案例分享" },
+        { "value": "B", "label": "职业道德的重要性" },
+        { "value": "C", "label": "中国软件工程发展历史" },
+        { "value": "D", "label": "团队协作的实际案例" },
+        { "value": "E", "label": "其他" }
+      ]
+    },
+    {
+      "type": "RATING",
+      "questionText": "您对本章思政内容与专业知识融合效果的评分（1-5分）",
+      "sortOrder": 3,
+      "required": true,
+      "minRating": 1,
+      "maxRating": 5
+    },
+    {
+      "type": "TEXT",
+      "questionText": "您对课程思政教学还有哪些建议或意见？（选填）",
+      "sortOrder": 4,
+      "required": false,
+      "maxLength": 500
+    }
+  ]
+}

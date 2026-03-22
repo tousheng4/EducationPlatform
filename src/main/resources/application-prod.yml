@@ -1,0 +1,12 @@
+spring:
+  jpa:
+    show-sql: false
+    hibernate:
+      ddl-auto: validate
+
+logging:
+  level:
+    root: WARN
+    com.course.ideology: INFO
+  file:
+    name: ${LOG_FILE_PATH:./logs/app.log}

@@ -1,0 +1,45 @@
+# Enforce UTF-8 and normalize line endings for all text files.
+# This prevents encoding corruption on Windows.
+
+* text=auto eol=lf
+
+# Explicitly text files - always normalize
+*.java       text eol=lf
+*.kt         text eol=lf
+*.xml        text eol=lf
+*.yml        text eol=lf
+*.yaml       text eol=lf
+*.properties text eol=lf
+*.json       text eol=lf
+*.ts         text eol=lf
+*.tsx        text eol=lf
+*.js         text eol=lf
+*.jsx        text eol=lf
+*.html       text eol=lf
+*.css        text eol=lf
+*.scss       text eol=lf
+*.md         text eol=lf
+*.sql        text eol=lf
+*.sh         text eol=lf
+*.py         text eol=lf
+
+# Windows scripts - keep CRLF
+*.cmd        text eol=crlf
+*.bat        text eol=crlf
+*.ps1        text eol=crlf
+
+# Binary files - do not modify
+*.png        binary
+*.jpg        binary
+*.jpeg       binary
+*.gif        binary
+*.ico        binary
+*.pdf        binary
+*.doc        binary
+*.docx       binary
+*.xls        binary
+*.xlsx       binary
+*.pptx       binary
+*.zip        binary
+*.jar        binary
+*.class      binary

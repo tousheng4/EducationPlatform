@@ -1,0 +1,32 @@
+# Core API framework
+fastapi==0.115.0
+uvicorn[standard]==0.32.0
+pydantic==2.9.2
+python-multipart==0.0.12
+
+# HTTP clients
+httpx==0.27.2
+openai==1.58.1
+
+# Logging
+loguru==0.7.2
+
+# Document parsers
+PyPDF2==3.0.1
+python-docx==1.1.2
+python-pptx==1.0.2
+
+# Vector search (FAISS - CPU version, Windows compatible)
+faiss-cpu==1.9.0
+numpy==1.26.4
+
+# Embeddings - offline multilingual model (supports Chinese, no API key needed)
+sentence-transformers==3.3.1
+torch==2.5.1
+transformers==4.47.0
+
+# Utilities
+python-dotenv==1.0.1
+
+# Tests (pytest + TestClient stack; httpx listed above)
+pytest==8.3.4

@@ -1,0 +1,120 @@
+spring:
+  application:
+    name: EducationPlatform
+  profiles:
+    active: ${APP_ENV:dev}
+
+  # Force UTF-8 encoding for all responses
+  mandatory-file-encoding: UTF-8
+
+  datasource:
+    url: jdbc:sqlserver://${SQLSERVER_HOST:localhost}:${SQLSERVER_PORT:1433};databaseName=${SQLSERVER_DB:education_platform};encrypt=true;trustServerCertificate=true;characterEncoding=UTF-8
+    username: ${SQLSERVER_USERNAME}
+    password: ${SQLSERVER_PASSWORD}
+    driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
+    hikari:
+      connection-timeout: 10000
+      maximum-pool-size: 15
+      minimum-idle: 3
+      idle-timeout: 600000
+      pool-name: EduPlatformHikariPool
+      max-lifetime: 1800000
+      auto-commit: true
+
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    baseline-version: 1
+    baseline-description: legacy schema (V1 applied manually or via sql/V1__init_schema.sql)
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.SQLServerDialect
+        format_sql: false
+        jdbc:
+          time_zone: Asia/Shanghai
+          batch_size: 20
+          fetch_size: 50
+        order_inserts: true
+        order_updates: true
+    open-in-view: false
+
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 50MB
+      max-request-size: 52MB
+
+  web:
+    resources:
+      add-mappings: false
+
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: Asia/Shanghai
+    default-property-inclusion: non_null
+
+server:
+  port: ${APP_PORT:8080}
+  servlet:
+    context-path: /
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+  tomcat:
+    uri-encoding: UTF-8
+    use-relative-redirects: true
+    max-http-form-post-size: 52428800
+
+# JWT configuration
+app:
+  jwt:
+    secret: ${JWT_SECRET:defaultDevSecretPleaseReplaceInProduction256Bit}
+    expiration-ms: ${JWT_EXPIRATION_MS:86400000}
+
+  # Local file storage root
+  storage:
+    root-path: ${FILE_STORAGE_ROOT:${STORAGE_ROOT_PATH:./storage}}
+    max-file-size-mb: 50
+    allowed-extensions: pdf,docx,pptx,txt,md
+
+  # Python AI service (X-Internal-Key must match ai-service AI_INTERNAL_KEY)
+  ai-service:
+    base-url: ${AI_SERVICE_BASE_URL:http://localhost:8000}
+    timeout-ms: ${AI_SERVICE_TIMEOUT_MS:60000}
+    # Prefer AI_INTERNAL_KEY (.env.example); AI_SERVICE_INTERNAL_KEY kept for backward compatibility
+    internal-key: ${AI_INTERNAL_KEY:${AI_SERVICE_INTERNAL_KEY:dev-internal-key-change-in-prod}}
+
+  # Async thread pool
+  async:
+    core-pool-size: ${ASYNC_CORE_POOL_SIZE:4}
+    max-pool-size: ${ASYNC_MAX_POOL_SIZE:8}
+    queue-capacity: ${ASYNC_QUEUE_CAPACITY:500}
+
+# Actuator - expose health and info
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when-authorized
+
+logging:
+  charset:
+    console: UTF-8
+    file: UTF-8
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  level:
+    root: INFO
+    com.course.ideology: ${LOG_LEVEL:INFO}
+    org.hibernate.SQL: WARN
+    org.springframework.security: WARN

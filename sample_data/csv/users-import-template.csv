@@ -1,0 +1,5 @@
+﻿username,real_name,email,phone,role,initial_password
+zhang_san,张三,zhang_san@example.com,13800138001,STUDENT,
+li_si,李四,li_si@example.com,13800138002,STUDENT,
+wang_wu,王五,wang_wu@example.com,13800138003,TEACHER,
+teacher_wang,王老师,teacher_wang@example.com,13900139001,TEACHER,Teacher@123456
