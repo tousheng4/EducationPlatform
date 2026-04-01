@@ -8,6 +8,8 @@ import {
   CheckCircleOutlined, WarningOutlined, StopOutlined, CloseCircleOutlined,
   EditOutlined, DeleteOutlined, MenuFoldOutlined, MenuUnfoldOutlined,
 } from '@ant-design/icons'
+import ReactMarkdown from 'react-markdown'
+import remarkGfm from 'remark-gfm'
 import { chatApi, unwrapChatSessionList } from '../../api/chat'
 import CitationCard from '../../components/CitationCard'
 import { coursesApi } from '../../api/courses'
@@ -240,14 +242,18 @@ const ChatPage: React.FC = () => {
       <div>
         <div
           style={{
-            background: '#f5f5f5',
+            background: '#FFFFFF',
             padding: '10px 14px',
             borderRadius: '12px 12px 12px 2px',
             minHeight: 20,
           }}
         >
           {msg.messageText ? (
-            <Paragraph style={{ margin: 0, whiteSpace: 'pre-wrap' }}>{msg.messageText}</Paragraph>
+            <div style={{ margin: 0, wordBreak: 'break-word' }}>
+              <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                {msg.messageText}
+              </ReactMarkdown>
+            </div>
           ) : null}
 
           {status && status !== 'SUCCESS' && statusCfg && (
@@ -343,9 +349,9 @@ const ChatPage: React.FC = () => {
                   cursor: 'pointer',
                   padding: '6px 6px',
                   borderRadius: 4,
-                  background: activeSessionId === s.id ? '#e6f4ff' : 'transparent',
+                  background: activeSessionId === s.id ? 'rgba(179, 25, 58, 0.08)' : 'transparent',
                   marginBottom: 2,
-                  border: activeSessionId === s.id ? '1px solid #91caff' : '1px solid transparent',
+                  border: activeSessionId === s.id ? '1px solid rgba(179, 25, 58, 0.2)' : '1px solid transparent',
                 }}
               >
                 <div
@@ -363,7 +369,7 @@ const ChatPage: React.FC = () => {
                       flex: 1,
                       minWidth: 0,
                       fontSize: 13,
-                      color: activeSessionId === s.id ? '#1677ff' : undefined,
+                      color: activeSessionId === s.id ? '#B3193A' : undefined,
                     }}
                   >
                     {s.sessionTitle || `对话 ${s.id}`}
@@ -438,7 +444,7 @@ const ChatPage: React.FC = () => {
                         <div>
                           <div
                             style={{
-                              background: '#1677ff',
+                              background: 'linear-gradient(135deg, #B3193A 0%, #D4384D 100%)',
                               color: '#fff',
                               padding: '10px 14px',
                               borderRadius: '12px 12px 2px 12px',
@@ -461,7 +467,7 @@ const ChatPage: React.FC = () => {
                 <div style={{ display: 'flex', justifyContent: 'flex-start', marginBottom: 16 }}>
                   <div
                     style={{
-                      background: '#f5f5f5',
+                      background: '#FFFFFF',
                       padding: '10px 18px',
                       borderRadius: '12px 12px 12px 2px',
                     }}

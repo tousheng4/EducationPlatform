@@ -6,6 +6,7 @@ import com.course.ideology.educationplatform.integration.ai.AiServiceClient;
 import com.course.ideology.educationplatform.integration.ai.dto.ChatAnswerRequest;
 import com.course.ideology.educationplatform.integration.ai.dto.ChatAnswerResponse;
 import com.course.ideology.educationplatform.module.audit.service.AuditLogService;
+import com.course.ideology.educationplatform.module.chat.dto.ChatMessageDto;
 import com.course.ideology.educationplatform.module.chat.dto.ChatMessageResponse;
 import com.course.ideology.educationplatform.module.chat.entity.ChatMessage;
 import com.course.ideology.educationplatform.module.chat.entity.ChatSession;
@@ -26,6 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
@@ -95,12 +97,30 @@ public class ChatService {
     }
 
     @Transactional(readOnly = true)
-    public List<ChatMessage> getSessionMessages(Long sessionId, Long userId) {
+    public List<ChatMessageDto> getSessionMessages(Long sessionId, Long userId) {
         ChatSession session = findSessionOrThrow(sessionId);
         if (!session.getUserId().equals(userId)) {
             throw new BusinessException(ErrorCode.FORBIDDEN, "Session does not belong to user: " + sessionId);
         }
-        return messageRepository.findBySessionIdOrderByCreatedAtAsc(sessionId);
+        List<ChatMessage> messages = messageRepository.findBySessionIdOrderByCreatedAtAsc(sessionId);
+        if (messages.isEmpty()) {
+            return List.of();
+        }
+        // Batch fetch citations for all assistant messages
+        List<Long> assistantMessageIds = messages.stream()
+                .filter(m -> "assistant".equals(m.getRole()))
+                .map(ChatMessage::getId)
+                .collect(Collectors.toList());
+
+        List<CitationRecord> allCitations = citationRepository.findByMessageIdIn(assistantMessageIds);
+
+        // Group citations by messageId
+        Map<Long, List<CitationRecord>> citationsByMsgId = allCitations.stream()
+                .collect(Collectors.groupingBy(CitationRecord::getMessageId));
+
+        return messages.stream()
+                .map(m -> ChatMessageDto.fromEntity(m, citationsByMsgId.getOrDefault(m.getId(), List.of())))
+                .collect(Collectors.toList());
     }
 
     @Transactional

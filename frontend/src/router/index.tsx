@@ -47,8 +47,14 @@ const Page403 = lazy(() => import('../pages/error/Page403'));
 const Page404 = lazy(() => import('../pages/error/Page404'));
 
 const Loading = () => (
-  <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh' }}>
-    <Spin size="large" tip="加载中..." />
+  <div style={{
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    minHeight: '100vh',
+    background: '#F8F5F0',
+  }}>
+    <Spin size="large" tip={<span style={{ color: '#5C5C5C' }}>加载中...</span>} />
   </div>
 );
 

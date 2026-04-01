@@ -10,7 +10,7 @@ import { ReviewStatusTag, ProcessingStatusTag } from '../../components/StatusTag
 import PdfPreviewModal from '../../components/PdfPreviewModal'
 import { formatDateTime } from '../../utils'
 
-const { Title } = Typography
+const { Title, Text } = Typography
 const { TextArea } = Input
 
 type ActionType = 'approve' | 'reject' | null
@@ -53,7 +53,6 @@ const ReviewPage: React.FC = () => {
     reviewsApi
       .listAll({ courseId, reviewStatus: statusFilter, page, pageSize: 20 })
       .then((r) => {
-        // Backend returns PageResult with 'content' array
         setDocuments(r.data.data?.content || [])
         setTotal(r.data.data?.totalElements || 0)
       })
@@ -121,7 +120,7 @@ const ReviewPage: React.FC = () => {
           size="small"
           icon={<FileOutlined />}
           onClick={() => handlePreviewPdf(record)}
-          style={{ padding: 0 }}
+          style={{ padding: 0, color: '#B3193A' }}
         >
           {fileName}
         </Button>
@@ -161,6 +160,7 @@ const ReviewPage: React.FC = () => {
                 type="primary"
                 icon={<CheckOutlined />}
                 onClick={() => { setActionDoc(record); setActionType('approve') }}
+                style={{ background: '#B3193A', borderColor: '#B3193A' }}
               >
                 通过
               </Button>
@@ -189,48 +189,131 @@ const ReviewPage: React.FC = () => {
   ]
 
   return (
-    <div>
-      <Title level={4} style={{ marginBottom: 16 }}>内容审核</Title>
+    <div style={{ position: 'relative' }}>
+      {/* Art Deco top decoration */}
+      <div style={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: 16,
+        marginBottom: 40,
+      }}>
+        <div style={{ flex: 1, height: 1, background: 'linear-gradient(90deg, rgba(179, 25, 58, 0.3), transparent)' }} />
+        <svg width="40" height="12" viewBox="0 0 40 12" fill="none">
+          <path d="M0 6 L15 6 L20 0 L25 12 L30 6 L40 6" stroke="#C9A96E" strokeWidth="1" fill="none" />
+        </svg>
+        <div style={{ flex: 1, height: 1, background: 'linear-gradient(90deg, transparent, rgba(179, 25, 58, 0.3))' }} />
+      </div>
 
-      <Space style={{ marginBottom: 16 }} wrap>
-        <span>课程：</span>
-        <Select
-          value={courseId}
-          onChange={(v) => { setCourseId(v); setPage(1) }}
-          style={{ width: 200 }}
-          options={courses.map((c) => ({ value: c.id, label: c.courseName }))}
-        />
-        <Select
-          value={statusFilter}
-          onChange={(v) => { setStatusFilter(v); setPage(1) }}
-          style={{ width: 130 }}
-          options={[
-            { value: 'PENDING', label: '待审核' },
-            { value: 'APPROVED', label: '已通过' },
-            { value: 'REJECTED', label: '已拒绝' },
-          ]}
-        />
-        <Button icon={<ReloadOutlined />} onClick={loadDocuments}>刷新</Button>
-      </Space>
+      {/* Page Title */}
+      <div style={{ marginBottom: 32 }}>
+        <Title
+          level={1}
+          style={{
+            fontFamily: "'Playfair Display', Georgia, serif",
+            fontSize: 36,
+            fontWeight: 600,
+            color: '#1A1A1A',
+            margin: 0,
+            lineHeight: 1.2,
+            letterSpacing: '-0.01em',
+          }}
+        >
+          内容审核
+        </Title>
+        <Text
+          style={{
+            display: 'block',
+            marginTop: 8,
+            fontSize: 14,
+            color: '#5C5C5C',
+            fontFamily: "'DM Sans', sans-serif",
+          }}
+        >
+          审核上传资源，确保内容合规
+        </Text>
+      </div>
 
-      <Table
-        rowKey="id"
-        dataSource={documents}
-        columns={columns}
-        loading={loading}
-        pagination={{
-          current: page,
-          total,
-          pageSize: 20,
-          onChange: setPage,
-          showTotal: (t) => `共 ${t} 条`,
+      {/* Filter Section */}
+      <div
+        style={{
+          background: '#FFFFFF',
+          border: '1px solid rgba(26, 26, 26, 0.08)',
+          borderRadius: 10,
+          padding: '20px 24px',
+          marginBottom: 24,
         }}
-        locale={{ emptyText: '暂无待审核资源' }}
-      />
+      >
+        <Space style={{ flexWrap: 'wrap' }} size={12}>
+          <Text style={{ color: '#5C5C5C', fontFamily: "'DM Sans', sans-serif" }}>课程：</Text>
+          <Select
+            value={courseId}
+            onChange={(v) => { setCourseId(v); setPage(1) }}
+            style={{ width: 200 }}
+            options={courses.map((c) => ({ value: c.id, label: c.courseName }))}
+          />
+          <Text style={{ color: '#5C5C5C', fontFamily: "'DM Sans', sans-serif", marginLeft: 8 }}>状态：</Text>
+          <Select
+            value={statusFilter}
+            onChange={(v) => { setStatusFilter(v); setPage(1) }}
+            style={{ width: 130 }}
+            options={[
+              { value: 'PENDING', label: '待审核' },
+              { value: 'APPROVED', label: '已通过' },
+              { value: 'REJECTED', label: '已拒绝' },
+            ]}
+          />
+          <Button
+            icon={<ReloadOutlined />}
+            onClick={loadDocuments}
+            style={{
+              background: 'transparent',
+              border: '1px solid rgba(26, 26, 26, 0.12)',
+              color: '#5C5C5C',
+              borderRadius: 6,
+            }}
+          >
+            刷新
+          </Button>
+        </Space>
+      </div>
 
+      {/* Table */}
+      <div
+        style={{
+          background: '#FFFFFF',
+          border: '1px solid rgba(26, 26, 26, 0.08)',
+          borderRadius: 10,
+          overflow: 'hidden',
+        }}
+      >
+        <Table
+          rowKey="id"
+          dataSource={documents}
+          columns={columns}
+          loading={loading}
+          pagination={{
+            current: page,
+            total,
+            pageSize: 20,
+            onChange: setPage,
+            showTotal: (t) => `共 ${t} 条`,
+          }}
+          locale={{ emptyText: '暂无待审核资源' }}
+          style={{ background: 'transparent' }}
+        />
+      </div>
+
+      {/* Bottom decorative line */}
+      <div style={{
+        marginTop: 40,
+        height: 1,
+        background: 'linear-gradient(90deg, transparent, rgba(201, 169, 110, 0.4), transparent)',
+      }} />
+
+      {/* Modal */}
       <Modal
         open={!!actionDoc}
-        title={actionType === 'approve' ? '审核通过确认' : '驳回确认'}
+        title={<span style={{ fontFamily: "'Playfair Display', serif", fontWeight: 600 }}>{actionType === 'approve' ? '审核通过确认' : '驳回确认'}</span>}
         onOk={handleDecision}
         onCancel={() => { setActionDoc(null); setComment('') }}
         okText="确认"

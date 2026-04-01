@@ -9,4 +9,5 @@ public interface CitationRecordRepository extends JpaRepository<CitationRecord, 
     List<CitationRecord> findByMessageId(Long messageId);
     List<CitationRecord> findByMessageIdOrderByChunkNoAsc(Long messageId);
     List<CitationRecord> findByDocumentId(Long documentId);
+    List<CitationRecord> findByMessageIdIn(List<Long> messageIds);
 }

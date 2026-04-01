@@ -78,23 +78,82 @@ const SurveyListPage: React.FC = () => {
   }
 
   return (
-    <div>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
-        <Title level={4} style={{ margin: 0 }}>问卷调查</Title>
+    <div style={{ position: 'relative' }}>
+      {/* Art Deco top decoration */}
+      <div style={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: 16,
+        marginBottom: 40,
+      }}>
+        <div style={{ flex: 1, height: 1, background: 'linear-gradient(90deg, rgba(179, 25, 58, 0.3), transparent)' }} />
+        <svg width="40" height="12" viewBox="0 0 40 12" fill="none">
+          <path d="M0 6 L15 6 L20 0 L25 12 L30 6 L40 6" stroke="#C9A96E" strokeWidth="1" fill="none" />
+        </svg>
+        <div style={{ flex: 1, height: 1, background: 'linear-gradient(90deg, transparent, rgba(179, 25, 58, 0.3))' }} />
+      </div>
+
+      {/* Page Title */}
+      <div style={{ marginBottom: 32 }}>
+        <Title
+          level={1}
+          style={{
+            fontFamily: "'Playfair Display', Georgia, serif",
+            fontSize: 36,
+            fontWeight: 600,
+            color: '#1A1A1A',
+            margin: 0,
+            lineHeight: 1.2,
+            letterSpacing: '-0.01em',
+          }}
+        >
+          问卷调查
+        </Title>
+      </div>
+
+      {/* Filter */}
+      <div
+        style={{
+          background: '#FFFFFF',
+          border: '1px solid rgba(26, 26, 26, 0.08)',
+          borderRadius: 10,
+          padding: '16px 24px',
+          marginBottom: 24,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          gap: 12,
+        }}
+      >
         <Space>
-          <span>课程：</span>
+          <Text style={{ color: '#5C5C5C' }}>课程：</Text>
           <Select
             value={selectedCourse}
             onChange={setSelectedCourse}
             style={{ width: 200 }}
             options={courses.map((c) => ({ value: c.id, label: c.courseName }))}
           />
-          <Button onClick={() => void loadSurveys()} disabled={!selectedCourse}>刷新</Button>
+          <Button
+            onClick={() => void loadSurveys()}
+            disabled={!selectedCourse}
+            style={{
+              background: 'transparent',
+              border: '1px solid rgba(26, 26, 26, 0.12)',
+              color: '#5C5C5C',
+              borderRadius: 6,
+            }}
+          >
+            刷新
+          </Button>
         </Space>
       </div>
 
+      {/* Content */}
       {loading ? (
-        <Spin style={{ display: 'block', margin: '60px auto' }} />
+        <div style={{ display: 'flex', justifyContent: 'center', padding: 60 }}>
+          <Spin size="large" />
+        </div>
       ) : error ? (
         <Alert
           type="error"
@@ -131,7 +190,12 @@ const SurveyListPage: React.FC = () => {
                         block
                         icon={<CheckCircleOutlined />}
                         onClick={() => navigate(`/student/surveys/${survey.id}`)}
-                        style={{ backgroundColor: '#52c41a', borderColor: '#52c41a', color: 'white' }}
+                        style={{
+                          background: 'rgba(82, 196, 26, 0.08)',
+                          border: '1px solid rgba(82, 196, 26, 0.25)',
+                          color: '#52c41a',
+                          borderRadius: 6,
+                        }}
                       >
                         查看已提交
                       </Button>
@@ -141,6 +205,11 @@ const SurveyListPage: React.FC = () => {
                         block
                         icon={<FormOutlined />}
                         onClick={() => navigate(`/student/surveys/${survey.id}`)}
+                        style={{
+                          background: '#B3193A',
+                          borderColor: '#B3193A',
+                          borderRadius: 6,
+                        }}
                       >
                         填写问卷
                       </Button>
@@ -157,6 +226,13 @@ const SurveyListPage: React.FC = () => {
         survey={detailTarget}
         onClose={() => setDetailTarget(null)}
       />
+
+      {/* Bottom decorative line */}
+      <div style={{
+        marginTop: 48,
+        height: 1,
+        background: 'linear-gradient(90deg, transparent, rgba(201, 169, 110, 0.4), transparent)',
+      }} />
     </div>
   )
 }

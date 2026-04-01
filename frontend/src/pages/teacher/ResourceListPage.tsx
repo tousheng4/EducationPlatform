@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import {
-  Table, Button, Tag, Space, Typography, Select, Input,
-  Tooltip, Popconfirm, message, Modal,
+  Table, Button, Space, Typography, Select, Tooltip, Popconfirm, message, Modal,
 } from 'antd'
 import { UploadOutlined, ReloadOutlined, SearchOutlined, DeleteOutlined, EyeOutlined, EyeInvisibleOutlined, RollbackOutlined } from '@ant-design/icons'
 import { useNavigate } from 'react-router-dom'
@@ -9,11 +8,11 @@ import { documentsApi } from '../../api/documents'
 import { reviewsApi } from '../../api/reviews'
 import { coursesApi } from '../../api/courses'
 import type { KnowledgeDocument, Course } from '../../types'
-import { ReviewStatusTag, ProcessingStatusTag } from '../../components/StatusTag'
+import { ReviewStatusTag } from '../../components/StatusTag'
 import PdfPreviewModal from '../../components/PdfPreviewModal'
 import { formatDateTime } from '../../utils'
 
-const { Title } = Typography
+const { Title, Text } = Typography
 
 const ResourceListPage: React.FC = () => {
   const navigate = useNavigate()
@@ -48,26 +47,18 @@ const ResourceListPage: React.FC = () => {
   }, [courseId, reviewStatus, page])
 
   const loadDocuments = () => {
-    if (!courseId) {
-      console.warn('courseId is not set, skipping document load')
-      return
-    }
+    if (!courseId) return
     setLoading(true)
-    console.log('Loading documents:', { courseId, reviewStatus, page, pageSize: 20 })
     documentsApi
       .list({ courseId, reviewStatus, page, pageSize: 20 })
       .then((r) => {
-        console.log('API response:', r)
         const data = r.data?.data
-        console.log('Extracted data:', data)
         const content = data?.content || []
         const total = data?.totalElements || 0
-        console.log('Setting documents:', { count: content.length, total })
         setDocuments(content)
         setTotal(total)
       })
-      .catch((error) => {
-        console.error('Failed to load documents:', error)
+      .catch(() => {
         message.error('加载资源失败，请重试')
       })
       .finally(() => setLoading(false))
@@ -78,9 +69,7 @@ const ResourceListPage: React.FC = () => {
       await reviewsApi.reprocess(docId)
       message.success('已触发重新处理')
       loadDocuments()
-    } catch {
-      // error from interceptor
-    }
+    } catch {}
   }
 
   const handleWithdraw = async (docId: number) => {
@@ -94,9 +83,7 @@ const ResourceListPage: React.FC = () => {
           await documentsApi.updateVisibility(docId, false)
           message.success('资源已撤回')
           loadDocuments()
-        } catch {
-          // error from interceptor
-        }
+        } catch {}
       },
     })
   }
@@ -106,9 +93,7 @@ const ResourceListPage: React.FC = () => {
       await documentsApi.updateVisibility(docId, false)
       message.success('资源已隐藏')
       loadDocuments()
-    } catch {
-      // error from interceptor
-    }
+    } catch {}
   }
 
   const handlePublish = async (docId: number) => {
@@ -116,9 +101,7 @@ const ResourceListPage: React.FC = () => {
       await documentsApi.updateVisibility(docId, true)
       message.success('资源已开放')
       loadDocuments()
-    } catch {
-      // error from interceptor
-    }
+    } catch {}
   }
 
   const handleDelete = async (docId: number) => {
@@ -133,9 +116,7 @@ const ResourceListPage: React.FC = () => {
           await documentsApi.delete(docId)
           message.success('资源已删除')
           loadDocuments()
-        } catch {
-          // error from interceptor
-        }
+        } catch {}
       },
     })
   }
@@ -167,22 +148,14 @@ const ResourceListPage: React.FC = () => {
       width: 300,
       ellipsis: true,
       render: (text: string, record: KnowledgeDocument) => (
-        <span
+        <Button
+          type="link"
+          size="small"
           onClick={() => handlePreviewPdf(record)}
-          style={{
-            color: '#1677ff',
-            cursor: 'pointer',
-            transition: 'color 0.3s',
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.color = '#4096ff'
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.color = '#1677ff'
-          }}
+          style={{ padding: 0, color: '#B3193A' }}
         >
           {text}
-        </span>
+        </Button>
       ),
     },
     {
@@ -259,7 +232,7 @@ const ResourceListPage: React.FC = () => {
                     type="primary"
                     icon={<EyeOutlined />}
                     onClick={() => handlePublish(record.id)}
-                    style={{ height: '24px', lineHeight: '22px', padding: '0 8px' }}
+                    style={{ height: '24px', lineHeight: '22px', padding: '0 8px', background: '#B3193A', borderColor: '#B3193A' }}
                   >
                     开放
                   </Button>
@@ -285,52 +258,130 @@ const ResourceListPage: React.FC = () => {
   ]
 
   return (
-    <div>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
-        <Title level={4} style={{ margin: 0 }}>资源管理</Title>
-        <Button type="primary" icon={<UploadOutlined />} onClick={() => navigate('/teacher/resources/upload')}>
+    <div style={{ position: 'relative' }}>
+      {/* Art Deco top decoration */}
+      <div style={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: 16,
+        marginBottom: 40,
+      }}>
+        <div style={{ flex: 1, height: 1, background: 'linear-gradient(90deg, rgba(179, 25, 58, 0.3), transparent)' }} />
+        <svg width="40" height="12" viewBox="0 0 40 12" fill="none">
+          <path d="M0 6 L15 6 L20 0 L25 12 L30 6 L40 6" stroke="#C9A96E" strokeWidth="1" fill="none" />
+        </svg>
+        <div style={{ flex: 1, height: 1, background: 'linear-gradient(90deg, transparent, rgba(179, 25, 58, 0.3))' }} />
+      </div>
+
+      {/* Page Title */}
+      <div style={{ marginBottom: 32 }}>
+        <Title
+          level={1}
+          style={{
+            fontFamily: "'Playfair Display', Georgia, serif",
+            fontSize: 36,
+            fontWeight: 600,
+            color: '#1A1A1A',
+            margin: 0,
+            lineHeight: 1.2,
+            letterSpacing: '-0.01em',
+          }}
+        >
+          资源管理
+        </Title>
+      </div>
+
+      {/* Filter */}
+      <div
+        style={{
+          background: '#FFFFFF',
+          border: '1px solid rgba(26, 26, 26, 0.08)',
+          borderRadius: 10,
+          padding: '16px 24px',
+          marginBottom: 24,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          gap: 12,
+        }}
+      >
+        <Space wrap size={12}>
+          <Text style={{ color: '#5C5C5C' }}>课程：</Text>
+          <Select
+            value={courseId}
+            onChange={(v) => { setCourseId(v); setPage(1) }}
+            style={{ width: 200 }}
+            options={courses.map((c) => ({ value: c.id, label: c.courseName }))}
+          />
+          <Select
+            placeholder="审核状态"
+            allowClear
+            value={reviewStatus}
+            onChange={(v) => { setReviewStatus(v); setPage(1) }}
+            style={{ width: 130 }}
+            options={[
+              { value: 'PENDING', label: '待审核' },
+              { value: 'APPROVED', label: '已通过' },
+              { value: 'REJECTED', label: '已拒绝' },
+            ]}
+          />
+          <Button
+            icon={<ReloadOutlined />}
+            onClick={loadDocuments}
+            style={{
+              background: 'transparent',
+              border: '1px solid rgba(26, 26, 26, 0.12)',
+              color: '#5C5C5C',
+              borderRadius: 6,
+            }}
+          >
+            刷新
+          </Button>
+        </Space>
+        <Button
+          type="primary"
+          icon={<UploadOutlined />}
+          onClick={() => navigate('/teacher/resources/upload')}
+          style={{ background: '#B3193A', borderColor: '#B3193A', borderRadius: 6 }}
+        >
           上传资源
         </Button>
       </div>
 
-      <Space style={{ marginBottom: 16 }} wrap>
-        <span>课程：</span>
-        <Select
-          value={courseId}
-          onChange={(v) => { setCourseId(v); setPage(1) }}
-          style={{ width: 200 }}
-          options={courses.map((c) => ({ value: c.id, label: c.courseName }))}
-        />
-        <Select
-          placeholder="审核状态"
-          allowClear
-          value={reviewStatus}
-          onChange={(v) => { setReviewStatus(v); setPage(1) }}
-          style={{ width: 130 }}
-          options={[
-            { value: 'PENDING', label: '待审核' },
-            { value: 'APPROVED', label: '已通过' },
-            { value: 'REJECTED', label: '已拒绝' },
-          ]}
-        />
-        <Button icon={<SearchOutlined />} onClick={loadDocuments}>刷新</Button>
-      </Space>
-
-      <Table
-        rowKey="id"
-        dataSource={documents}
-        columns={columns}
-        loading={loading}
-        pagination={{
-          current: page,
-          total,
-          pageSize: 20,
-          onChange: setPage,
-          showTotal: (t) => `共 ${t} 个资源`,
+      {/* Table */}
+      <div
+        style={{
+          background: '#FFFFFF',
+          border: '1px solid rgba(26, 26, 26, 0.08)',
+          borderRadius: 10,
+          overflow: 'hidden',
         }}
-        locale={{ emptyText: '暂无资源' }}
-      />
-      
+      >
+        <Table
+          rowKey="id"
+          dataSource={documents}
+          columns={columns}
+          loading={loading}
+          pagination={{
+            current: page,
+            total,
+            pageSize: 20,
+            onChange: setPage,
+            showTotal: (t) => `共 ${t} 个资源`,
+          }}
+          locale={{ emptyText: '暂无资源' }}
+          style={{ background: 'transparent' }}
+        />
+      </div>
+
+      {/* Bottom decorative line */}
+      <div style={{
+        marginTop: 40,
+        height: 1,
+        background: 'linear-gradient(90deg, transparent, rgba(201, 169, 110, 0.4), transparent)',
+      }} />
+
       <PdfPreviewModal
         visible={previewModal.visible}
         documentId={previewModal.documentId || 0}

@@ -123,7 +123,7 @@
             <scope>runtime</scope>
             <optional>true</optional>
         </dependency>
-        
+
         <!-- Dotenv support for loading .env files -->
         <dependency>
             <groupId>io.github.cdimascio</groupId>

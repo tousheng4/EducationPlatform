@@ -131,10 +131,10 @@ def answer(
     context = "\n\n".join(context_parts)
 
     # ── 4. LLM generation ─────────────────────────────────────────────────
-    model_name = settings.llm_model
+    model_name = settings.minimax_model
     generated_answer: Optional[str] = None
 
-    if settings.llm_api_key:
+    if settings.minimax_api_key:
         try:
             generated_answer = _generate_with_llm(question, context, history, trace_id)
         except Exception as exc:
@@ -146,7 +146,7 @@ def answer(
         # No API key: construct a minimal evidence-based answer without LLM
         generated_answer = _fallback_answer(hits)
         model_name = "no-llm-excerpt"
-        logger.warning("No LLM_API_KEY set; using fallback excerpt answer.")
+        logger.warning("No MINIMAX_API_KEY set; using fallback excerpt answer.")
 
     if not generated_answer or not generated_answer.strip():
         return _general_answer_result(
@@ -203,7 +203,7 @@ def _generate_general_llm(
     extra_hint: Optional[str],
 ) -> str:
     """通识模式调用 LLM；须含「非本课资料」标注及「未引用本课程知识库」类声明。"""
-    from app.providers.deepseek_provider import chat_completion
+    from app.providers.minimax_provider import chat_completion
 
     messages = [{"role": "system", "content": _GENERAL_SYSTEM_PROMPT}]
     for turn in history[-4:]:
@@ -242,12 +242,12 @@ def _general_answer_result(
     model_name: Optional[str] = None
     answer_text: Optional[str] = None
 
-    if settings.llm_api_key:
+    if settings.minimax_api_key:
         try:
             answer_text = _generate_general_llm(
                 question, history, trace_id, scenario, extra_hint,
             )
-            model_name = settings.llm_model
+            model_name = settings.minimax_model
         except Exception as exc:
             logger.error("General LLM failed: traceId={} error={}", trace_id, exc)
             answer_text = _static_general_answer(
@@ -283,8 +283,8 @@ def _generate_with_llm(
     history: List[Dict[str, str]],
     trace_id: str,
 ) -> str:
-    """Call the DeepSeek LLM with RAG context and return the generated answer."""
-    from app.providers.deepseek_provider import chat_completion
+    """Call the MiniMax LLM with RAG context and return the generated answer."""
+    from app.providers.minimax_provider import chat_completion
 
     messages = [{"role": "system", "content": _SYSTEM_PROMPT}]
 

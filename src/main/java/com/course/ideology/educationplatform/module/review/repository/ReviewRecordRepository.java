@@ -7,4 +7,5 @@ import java.util.List;
 
 public interface ReviewRecordRepository extends JpaRepository<ReviewRecord, Long> {
     List<ReviewRecord> findByDocumentIdOrderByCreatedAtDesc(Long documentId);
+    void deleteByDocumentId(Long documentId);
 }

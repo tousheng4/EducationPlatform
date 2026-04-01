@@ -40,7 +40,7 @@ from app.core.config import settings
 # ── Embedder initialisation ────────────────────────────────────────────────────
 
 _st_model = None          # sentence-transformers model (lazy init)
-_use_api_embed: bool = bool(settings.llm_api_key)  # True when API key is present
+_use_api_embed: bool = settings.embedding_provider == "api"  # True when embedding_provider is "api"
 
 
 def _get_st_model():

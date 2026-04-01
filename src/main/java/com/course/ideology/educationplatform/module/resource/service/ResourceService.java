@@ -8,6 +8,7 @@ import com.course.ideology.educationplatform.module.resource.enums.ProcessingSta
 import com.course.ideology.educationplatform.module.resource.enums.ReviewStatus;
 import com.course.ideology.educationplatform.module.resource.repository.KnowledgeChunkRepository;
 import com.course.ideology.educationplatform.module.resource.repository.KnowledgeDocumentRepository;
+import com.course.ideology.educationplatform.module.review.repository.ReviewRecordRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -34,6 +35,7 @@ public class ResourceService {
 
     private final KnowledgeDocumentRepository documentRepository;
     private final KnowledgeChunkRepository chunkRepository;
+    private final ReviewRecordRepository reviewRecordRepository;
     private final StorageConfig storageConfig;
 
     @Value("${app.storage.allowed-extensions}")
@@ -190,6 +192,7 @@ public class ResourceService {
         }
         
         chunkRepository.deleteByDocumentId(documentId);
+        reviewRecordRepository.deleteByDocumentId(documentId);
         documentRepository.deleteById(documentId);
         log.info("Document deleted: documentId={}", documentId);
     }

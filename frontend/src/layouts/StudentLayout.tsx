@@ -41,30 +41,85 @@ const StudentLayout: React.FC = () => {
 
   return (
     <Layout style={{ minHeight: '100vh' }}>
-      <Sider width={220} theme="dark">
-        <div style={{ padding: '20px 16px', color: '#fff', fontWeight: 600, fontSize: 15, borderBottom: '1px solid rgba(255,255,255,0.1)', marginBottom: 8 }}>
+      {/* Art Deco Background */}
+      <div className="art-deco-bg" />
+
+      <Sider width={260} theme="light">
+        {/* Sider Title */}
+        <div style={{
+          padding: '24px 20px',
+          color: '#1A1A1A',
+          fontFamily: "'Playfair Display', serif",
+          fontWeight: 600,
+          fontSize: 17,
+          borderBottom: '1px solid rgba(26, 26, 26, 0.08)',
+          marginBottom: 8,
+          letterSpacing: '0.02em',
+        }}>
           {t.auth.loginTitle.slice(0, 8)}
         </div>
+
         <Menu
-          theme="dark"
+          theme="light"
           mode="inline"
           selectedKeys={[selectedKey]}
           items={menuItems}
           onClick={({ key }) => navigate(key)}
+          style={{
+            background: 'transparent',
+            borderRight: 'none',
+          }}
         />
       </Sider>
+
       <Layout>
-        <Header style={{ background: '#fff', padding: '0 24px', display: 'flex', alignItems: 'center', justifyContent: 'flex-end', boxShadow: '0 1px 4px rgba(0,21,41,.08)' }}>
+        {/* Minimal Header */}
+        <Header style={{
+          background: '#FFFFFF',
+          padding: '0 24px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'flex-end',
+          borderBottom: '1px solid rgba(26, 26, 26, 0.06)',
+          boxShadow: '0 2px 8px rgba(26, 26, 26, 0.04)',
+        }}>
           <Dropdown menu={userMenu}>
             <Space style={{ cursor: 'pointer' }}>
-              <Avatar icon={<UserOutlined />} size="small" style={{ background: '#1677ff' }} />
-              <Text>{userInfo?.realName}</Text>
-              <Tag color="blue">{t.role.STUDENT}</Tag>
+              <Avatar
+                icon={<UserOutlined />}
+                size="small"
+                style={{
+                  background: 'rgba(179, 25, 58, 0.08)',
+                  border: '1px solid rgba(201, 169, 110, 0.3)',
+                  color: '#B3193A',
+                }}
+              />
+              <Text strong style={{ color: '#1A1A1A' }}>{userInfo?.realName}</Text>
+              <Tag
+                style={{
+                  background: 'rgba(179, 25, 58, 0.08)',
+                  border: '1px solid rgba(179, 25, 58, 0.2)',
+                  color: '#B3193A',
+                  fontWeight: 500,
+                }}
+              >
+                {t.role.STUDENT}
+              </Tag>
             </Space>
           </Dropdown>
         </Header>
-        <Content style={{ margin: 24, background: '#fff', borderRadius: 8, padding: 24, minHeight: 280 }}>
-          <Outlet />
+
+        {/* Content with Page Enter Animation */}
+        <Content
+          style={{
+            margin: 24,
+            padding: 0,
+            minHeight: 280,
+          }}
+        >
+          <div className="page-container page-enter">
+            <Outlet />
+          </div>
         </Content>
       </Layout>
     </Layout>

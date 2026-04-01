@@ -3,6 +3,7 @@ package com.course.ideology.educationplatform.module.chat.controller;
 import com.course.ideology.educationplatform.common.response.ApiResponse;
 import com.course.ideology.educationplatform.common.security.SecurityUtil;
 import com.course.ideology.educationplatform.common.util.RequestIdUtil;
+import com.course.ideology.educationplatform.module.chat.dto.ChatMessageDto;
 import com.course.ideology.educationplatform.module.chat.dto.ChatMessageResponse;
 import com.course.ideology.educationplatform.module.chat.entity.ChatMessage;
 import com.course.ideology.educationplatform.module.chat.entity.ChatSession;
@@ -62,7 +63,7 @@ public class ChatController {
     }
 
     @GetMapping("/sessions/{sessionId}/messages")
-    public ApiResponse<List<ChatMessage>> getMessages(@PathVariable Long sessionId,
+    public ApiResponse<List<ChatMessageDto>> getMessages(@PathVariable Long sessionId,
                                                        HttpServletRequest request) {
         return ApiResponse.success(
                 chatService.getSessionMessages(sessionId, SecurityUtil.currentUserId()),

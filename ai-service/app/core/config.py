@@ -67,10 +67,17 @@ class Settings:
     llm_model: str = os.getenv("LLM_MODEL", "deepseek-chat")
     llm_timeout_s: float = float(os.getenv("MODEL_HTTP_TIMEOUT_MS", "60000")) / 1000
 
+    # MiniMax LLM provider (Anthropic-compatible API)
+    minimax_api_key: str = _clean_env_secret(os.getenv("MINIMAX_API_KEY", ""))
+    minimax_base_url: str = os.getenv("MINIMAX_BASE_URL", "https://api.minimaxi.com/anthropic")
+    minimax_model: str = os.getenv("MINIMAX_MODEL", "MiniMax-M2.7")
+
     # Embedding provider
     embedding_base_url: str = os.getenv("EMBEDDING_BASE_URL", os.getenv("LLM_BASE_URL", "https://api.deepseek.com/v1"))
     embedding_api_key: str = _RESOLVED_EMBEDDING_KEY
-    embedding_model: str = os.getenv("EMBEDDING_MODEL", "text-embedding-ada-002")
+    embedding_model: str = os.getenv("EMBEDDING_MODEL", "text-embedding-3-small")
+    # "local" to use sentence-transformers, "api" to use remote embedding API
+    embedding_provider: str = os.getenv("EMBEDDING_PROVIDER", "local")
 
     # Storage paths
     upload_root: str = os.getenv("UPLOAD_ROOT_DIR", "./storage/uploads")

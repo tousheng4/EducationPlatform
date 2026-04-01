@@ -9,7 +9,7 @@ import type { User } from '../../types'
 import { UserStatusTag } from '../../components/StatusTag'
 import { formatDateTime } from '../../utils'
 
-const { Title } = Typography
+const { Title, Text } = Typography
 
 const ROLE_LABELS: Record<string, string> = {
   STUDENT: '学生',
@@ -40,12 +40,12 @@ const UserManagePage: React.FC = () => {
   const loadUsers = () => {
     setLoading(true)
     usersApi
-      .list({ 
-        keyword: keyword || undefined, 
-        role: roleFilter === 'ALL' ? undefined : roleFilter, 
-        status: statusFilter, 
-        page, 
-        pageSize: 20 
+      .list({
+        keyword: keyword || undefined,
+        role: roleFilter === 'ALL' ? undefined : roleFilter,
+        status: statusFilter,
+        page,
+        pageSize: 20
       })
       .then((r) => {
         setUsers(r.data.data?.content || [])
@@ -98,13 +98,18 @@ const UserManagePage: React.FC = () => {
       title: '角色',
       dataIndex: 'roles',
       key: 'roles',
-      width: 100,
+      width: 120,
       ellipsis: true,
       align: 'center',
       render: (roles: string[]) => (
         <Space size={2} wrap align="center">
           {(roles || []).map((r) => (
-            <Tag key={r} color="blue">{ROLE_LABELS[r] || r}</Tag>
+            <Tag key={r} style={{
+              background: 'rgba(179, 25, 58, 0.06)',
+              border: '1px solid rgba(179, 25, 58, 0.15)',
+              color: '#B3193A',
+              borderRadius: 3,
+            }}>{ROLE_LABELS[r] || r}</Tag>
           ))}
         </Space>
       ),
@@ -133,7 +138,15 @@ const UserManagePage: React.FC = () => {
             title={`确认${record.status === 'ACTIVE' ? '禁用' : '启用'}此账号？`}
             onConfirm={() => handleToggleStatus(record)}
           >
-            <Button size="small" danger={record.status === 'ACTIVE'}>
+            <Button
+              size="small"
+              danger={record.status === 'ACTIVE'}
+              style={record.status !== 'ACTIVE' ? {
+                background: 'rgba(179, 25, 58, 0.06)',
+                border: '1px solid rgba(179, 25, 58, 0.2)',
+                color: '#B3193A',
+              } : {}}
+            >
               {record.status === 'ACTIVE' ? '禁用' : '启用'}
             </Button>
           </Popconfirm>
@@ -150,69 +163,147 @@ const UserManagePage: React.FC = () => {
   ]
 
   return (
-    <div>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
-        <Title level={4} style={{ margin: 0 }}>用户管理</Title>
-        <Button type="primary" icon={<PlusOutlined />} onClick={() => setCreateOpen(true)}>
+    <div style={{ position: 'relative' }}>
+      {/* Art Deco top decoration */}
+      <div style={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: 16,
+        marginBottom: 40,
+      }}>
+        <div style={{ flex: 1, height: 1, background: 'linear-gradient(90deg, rgba(179, 25, 58, 0.3), transparent)' }} />
+        <svg width="40" height="12" viewBox="0 0 40 12" fill="none">
+          <path d="M0 6 L15 6 L20 0 L25 12 L30 6 L40 6" stroke="#C9A96E" strokeWidth="1" fill="none" />
+        </svg>
+        <div style={{ flex: 1, height: 1, background: 'linear-gradient(90deg, transparent, rgba(179, 25, 58, 0.3))' }} />
+      </div>
+
+      {/* Page Title */}
+      <div style={{ marginBottom: 32 }}>
+        <Title
+          level={1}
+          style={{
+            fontFamily: "'Playfair Display', Georgia, serif",
+            fontSize: 36,
+            fontWeight: 600,
+            color: '#1A1A1A',
+            margin: 0,
+            lineHeight: 1.2,
+            letterSpacing: '-0.01em',
+          }}
+        >
+          用户管理
+        </Title>
+      </div>
+
+      {/* Filter */}
+      <div
+        style={{
+          background: '#FFFFFF',
+          border: '1px solid rgba(26, 26, 26, 0.08)',
+          borderRadius: 10,
+          padding: '16px 24px',
+          marginBottom: 24,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          gap: 12,
+        }}
+      >
+        <Space wrap size={12}>
+          <Input.Search
+            placeholder="搜索用户名/姓名"
+            style={{ width: 200 }}
+            value={keyword}
+            onChange={(e) => setKeyword(e.target.value)}
+            onSearch={() => { setPage(1); loadUsers() }}
+            allowClear
+          />
+          <Select
+            placeholder="角色筛选"
+            value={roleFilter}
+            onChange={(v) => { setRoleFilter(v); setPage(1) }}
+            style={{ width: 140 }}
+            options={[
+              { value: 'ALL', label: '全选' },
+              { value: 'STUDENT', label: '学生' },
+              { value: 'TEACHER', label: '教师' },
+              { value: 'COURSE_ADMIN', label: '课程管理员' },
+              { value: 'SYS_ADMIN', label: '系统管理员' },
+            ]}
+          />
+          <Select
+            placeholder="状态筛选"
+            allowClear
+            value={statusFilter}
+            onChange={(v) => { setStatusFilter(v); setPage(1) }}
+            style={{ width: 120 }}
+            options={[
+              { value: 'ACTIVE', label: '正常' },
+              { value: 'DISABLED', label: '已禁用' },
+            ]}
+          />
+          <Button
+            icon={<SearchOutlined />}
+            onClick={() => { setPage(1); loadUsers() }}
+            style={{
+              background: 'transparent',
+              border: '1px solid rgba(26, 26, 26, 0.12)',
+              color: '#5C5C5C',
+              borderRadius: 6,
+            }}
+          >
+            查询
+          </Button>
+        </Space>
+        <Button
+          type="primary"
+          icon={<PlusOutlined />}
+          onClick={() => setCreateOpen(true)}
+          style={{ background: '#B3193A', borderColor: '#B3193A', borderRadius: 6 }}
+        >
           新建用户
         </Button>
       </div>
 
-      <Space style={{ marginBottom: 16 }} wrap>
-        <Input.Search
-          placeholder="搜索用户名/姓名"
-          style={{ width: 200 }}
-          value={keyword}
-          onChange={(e) => setKeyword(e.target.value)}
-          onSearch={() => { setPage(1); loadUsers() }}
-          allowClear
-        />
-        <Select
-          placeholder="角色筛选"
-          value={roleFilter}
-          onChange={(v) => { setRoleFilter(v); setPage(1) }}
-          style={{ width: 140 }}
-          options={[
-            { value: 'ALL', label: '全选' },
-            { value: 'STUDENT', label: '学生' },
-            { value: 'TEACHER', label: '教师' },
-            { value: 'COURSE_ADMIN', label: '课程管理员' },
-            { value: 'SYS_ADMIN', label: '系统管理员' },
-          ]}
-        />
-        <Select
-          placeholder="状态筛选"
-          allowClear
-          value={statusFilter}
-          onChange={(v) => { setStatusFilter(v); setPage(1) }}
-          style={{ width: 120 }}
-          options={[
-            { value: 'ACTIVE', label: '正常' },
-            { value: 'DISABLED', label: '已禁用' },
-          ]}
-        />
-        <Button icon={<SearchOutlined />} onClick={() => { setPage(1); loadUsers() }}>查询</Button>
-      </Space>
-
-      <Table
-        rowKey="id"
-        dataSource={users}
-        columns={columns}
-        loading={loading}
-        pagination={{
-          current: page,
-          total,
-          pageSize: 20,
-          onChange: setPage,
-          showTotal: (t) => `共 ${t} 个用户`,
+      {/* Table */}
+      <div
+        style={{
+          background: '#FFFFFF',
+          border: '1px solid rgba(26, 26, 26, 0.08)',
+          borderRadius: 10,
+          overflow: 'hidden',
         }}
-        locale={{ emptyText: '暂无用户' }}
-      />
+      >
+        <Table
+          rowKey="id"
+          dataSource={users}
+          columns={columns}
+          loading={loading}
+          pagination={{
+            current: page,
+            total,
+            pageSize: 20,
+            onChange: setPage,
+            showTotal: (t) => `共 ${t} 个用户`,
+          }}
+          locale={{ emptyText: '暂无用户' }}
+          style={{ background: 'transparent' }}
+        />
+      </div>
+
+      {/* Bottom decorative line */}
+      <div style={{
+        marginTop: 40,
+        height: 1,
+        background: 'linear-gradient(90deg, transparent, rgba(201, 169, 110, 0.4), transparent)',
+      }} />
 
       {/* Create user modal */}
       <Modal
         open={createOpen}
-        title="新建用户"
+        title={<span style={{ fontFamily: "'Playfair Display', serif", fontWeight: 600 }}>新建用户</span>}
         onCancel={() => { setCreateOpen(false); form.resetFields() }}
         onOk={() => form.submit()}
         confirmLoading={createLoading}
@@ -249,7 +340,7 @@ const UserManagePage: React.FC = () => {
       {/* Reset password modal */}
       <Modal
         open={!!resetPwdUser}
-        title={`重置密码 — ${resetPwdUser?.realName}`}
+        title={<span style={{ fontFamily: "'Playfair Display', serif", fontWeight: 600 }}>重置密码 — {resetPwdUser?.realName}</span>}
         onCancel={() => { setResetPwdUser(null); setNewPwd('') }}
         onOk={handleResetPassword}
         okText="确认重置"

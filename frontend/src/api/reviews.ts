@@ -22,5 +22,5 @@ export const reviewsApi = {
     request.post<ApiResponse<void>>(`/reviews/${documentId}/reject`, { comment }),
 
   reprocess: (documentId: number) =>
-    request.post<ApiResponse<void>>(`/reviews/${documentId}/reprocess`),
+    request.post<ApiResponse<void>>(`/reviews/documents/${documentId}/reprocess`),
 }
