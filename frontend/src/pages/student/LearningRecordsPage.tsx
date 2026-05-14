@@ -207,7 +207,7 @@ const LearningRecordsPage: React.FC = () => {
 
       <Row gutter={16} style={{ marginBottom: 16 }}>
         <Col span={6}>
-          <Card loading={statsLoading}>
+          <Card loading={statsLoading} style={{ height: 108 }} bodyStyle={{ display: 'flex', alignItems: 'center' }}>
             <Statistic
               title="今日学习次数"
               value={statistics?.todayActivityCount || 0}
@@ -216,7 +216,7 @@ const LearningRecordsPage: React.FC = () => {
           </Card>
         </Col>
         <Col span={6}>
-          <Card loading={statsLoading}>
+          <Card loading={statsLoading} style={{ height: 108 }} bodyStyle={{ display: 'flex', alignItems: 'center' }}>
             <Statistic
               title="本周资源访问"
               value={statistics?.thisWeekDocumentViewCount || 0}
@@ -225,7 +225,7 @@ const LearningRecordsPage: React.FC = () => {
           </Card>
         </Col>
         <Col span={6}>
-          <Card loading={statsLoading}>
+          <Card loading={statsLoading} style={{ height: 108 }} bodyStyle={{ display: 'flex', alignItems: 'center' }}>
             <Statistic
               title="智能问答次数"
               value={statistics?.chatQuestionCount || 0}
@@ -234,7 +234,7 @@ const LearningRecordsPage: React.FC = () => {
           </Card>
         </Col>
         <Col span={6}>
-          <Card loading={statsLoading}>
+          <Card loading={statsLoading} style={{ height: 108 }} bodyStyle={{ display: 'flex', alignItems: 'center' }}>
             <Statistic
               title="最近学习时间"
               value={statistics?.lastActivityTime || '-'}

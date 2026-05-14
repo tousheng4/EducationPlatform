@@ -40,6 +40,19 @@ const STATUS_DESC: Record<ResponseStatus, string> = {
   FAILED:          '问答服务暂时不可用，请稍后重试。如持续异常请联系管理员。',
 }
 
+const SessionListRobot: React.FC = () => (
+  <div className="chat-session-robot" aria-hidden="true">
+    <div className="chat-session-robot-shadow" />
+    <img
+      className="chat-session-robot-art"
+      src="/robot.png"
+      alt="机器人"
+      style={{ width: '100%', height: 'auto', display: 'block', position: 'absolute', bottom: 0 }}
+    />
+    <div className="chat-session-robot-bubble">有问题，问我呀</div>
+  </div>
+)
+
 interface ExtendedMessage extends ChatMessage {
   citations?: CitationItem[]
   requestId?: string
@@ -242,9 +255,10 @@ const ChatPage: React.FC = () => {
       <div>
         <div
           style={{
-            background: '#FFFFFF',
-            padding: '10px 14px',
+            background: '#FDFCFB',
+            padding: '12px 14px',
             borderRadius: '12px 12px 12px 2px',
+            border: '1px solid rgba(26, 26, 26, 0.08)',
             minHeight: 20,
           }}
         >
@@ -303,6 +317,7 @@ const ChatPage: React.FC = () => {
     <div style={{ display: 'flex', height: 'calc(100vh - 160px)', gap: 16, position: 'relative' }}>
       {/* Session list */}
       <Card
+        className="content-panel chat-session-card"
         size="small"
         style={{
           width: sessionPanelCollapsed ? 0 : 280,
@@ -331,79 +346,93 @@ const ChatPage: React.FC = () => {
             </Tooltip>
           </Space>
         }
-        bodyStyle={{ flex: 1, overflow: 'auto', padding: '8px 4px' }}
+        bodyStyle={{ flex: 1, overflow: 'hidden', padding: '8px 4px', position: 'relative' }}
       >
-        {loadingSessions ? (
-          <Spin size="small" style={{ display: 'block', margin: '16px auto' }} />
-        ) : sessionError ? (
-          <Alert type="error" message={sessionError} showIcon style={{ margin: 4 }} />
-        ) : sessions.length === 0 ? (
-          <Empty description="暂无对话" imageStyle={{ height: 40 }} />
-        ) : (
-          <List
-            dataSource={sessions}
-            renderItem={(s) => (
-              <List.Item
-                onClick={() => selectSession(s.id)}
-                style={{
-                  cursor: 'pointer',
-                  padding: '6px 6px',
-                  borderRadius: 4,
-                  background: activeSessionId === s.id ? 'rgba(179, 25, 58, 0.08)' : 'transparent',
-                  marginBottom: 2,
-                  border: activeSessionId === s.id ? '1px solid rgba(179, 25, 58, 0.2)' : '1px solid transparent',
-                }}
-              >
-                <div
+        <div className="chat-session-scroll">
+          {loadingSessions ? (
+            <Spin size="small" style={{ display: 'block', margin: '16px auto' }} />
+          ) : sessionError ? (
+            <Alert type="error" message={sessionError} showIcon style={{ margin: 4 }} />
+          ) : sessions.length === 0 ? (
+            <Empty description="暂无对话" imageStyle={{ height: 40 }} />
+          ) : (
+            <List
+              dataSource={sessions}
+              renderItem={(s) => (
+                <List.Item
+                  onClick={() => selectSession(s.id)}
                   style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 4,
-                    width: '100%',
-                    minWidth: 0,
+                    cursor: 'pointer',
+                    padding: '6px 6px',
+                    borderRadius: 4,
+                    background: activeSessionId === s.id ? '#F5F0E8' : 'transparent',
+                    marginBottom: 2,
+                    border: activeSessionId === s.id ? '1px solid rgba(179, 25, 58, 0.2)' : '1px solid transparent',
                   }}
                 >
-                  <Text
-                    ellipsis
+                  <div
                     style={{
-                      flex: 1,
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 4,
+                      width: '100%',
                       minWidth: 0,
-                      fontSize: 13,
-                      color: activeSessionId === s.id ? '#B3193A' : undefined,
                     }}
                   >
-                    {s.sessionTitle || `对话 ${s.id}`}
-                  </Text>
-                  <Space size={0} onClick={(e) => e.stopPropagation()}>
-                    <Tooltip title="重命名">
-                      <Button
-                        type="text"
-                        size="small"
-                        icon={<EditOutlined style={{ fontSize: 13 }} />}
-                        onClick={() => openRenameModal(s)}
-                        aria-label="重命名对话"
-                      />
-                    </Tooltip>
-                    <Tooltip title="删除">
-                      <Button
-                        type="text"
-                        size="small"
-                        danger
-                        icon={<DeleteOutlined style={{ fontSize: 13 }} />}
-                        onClick={() => confirmDeleteSession(s)}
-                        aria-label="删除对话"
-                      />
-                    </Tooltip>
-                  </Space>
-                </div>
-              </List.Item>
-            )}
-          />
-        )}
+                    <Text
+                      ellipsis
+                      style={{
+                        flex: 1,
+                        minWidth: 0,
+                        fontSize: 13,
+                        color: activeSessionId === s.id ? '#B3193A' : undefined,
+                      }}
+                    >
+                      {s.sessionTitle || `对话 ${s.id}`}
+                    </Text>
+                    <Space size={0} onClick={(e) => e.stopPropagation()}>
+                      <Tooltip title="重命名">
+                        <Button
+                          type="text"
+                          size="small"
+                          icon={<EditOutlined style={{ fontSize: 13 }} />}
+                          onClick={() => openRenameModal(s)}
+                          aria-label="重命名对话"
+                        />
+                      </Tooltip>
+                      <Tooltip title="删除">
+                        <Button
+                          type="text"
+                          size="small"
+                          danger
+                          icon={<DeleteOutlined style={{ fontSize: 13 }} />}
+                          onClick={() => confirmDeleteSession(s)}
+                          aria-label="删除对话"
+                        />
+                      </Tooltip>
+                    </Space>
+                  </div>
+                </List.Item>
+              )}
+            />
+          )}
+        </div>
+        {!sessionPanelCollapsed && <SessionListRobot />}
       </Card>
 
       {/* Chat area */}
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+      <div
+        style={{
+          flex: 1,
+          display: 'flex',
+          flexDirection: 'column',
+          overflow: 'hidden',
+          background: '#FAF8F5',
+          border: '1px solid rgba(26, 26, 26, 0.08)',
+          borderRadius: 10,
+          padding: 16,
+        }}
+      >
         {sessionPanelCollapsed && (
           <Tooltip title="展开对话列表">
             <Button
@@ -467,13 +496,15 @@ const ChatPage: React.FC = () => {
                 <div style={{ display: 'flex', justifyContent: 'flex-start', marginBottom: 16 }}>
                   <div
                     style={{
-                      background: '#FFFFFF',
+                      background: '#1A1A1A',
+                      color: '#F8F5F0',
                       padding: '10px 18px',
                       borderRadius: '12px 12px 12px 2px',
+                      border: '1px solid rgba(201, 169, 110, 0.24)',
                     }}
                   >
                     <Spin size="small" />
-                    <Text type="secondary" style={{ marginLeft: 8, fontSize: 13 }}>AI 正在思考...</Text>
+                    <Text style={{ marginLeft: 8, fontSize: 13, color: '#F8F5F0' }}>AI 正在思考...</Text>
                   </div>
                 </div>
               )}

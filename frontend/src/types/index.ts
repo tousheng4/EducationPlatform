@@ -122,8 +122,14 @@ export interface ChatSession {
   id: number;
   userId: number;
   courseId: number;
+  classGroupId?: number;
   sessionTitle: string;
   createdAt: string;
+  /** Teacher view only */
+  studentUsername?: string;
+  studentRealName?: string;
+  courseName?: string;
+  classGroupName?: string;
 }
 
 export interface CitationItem {

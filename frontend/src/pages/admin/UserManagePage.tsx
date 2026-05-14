@@ -3,6 +3,7 @@ import {
   Table, Button, Tag, Space, Typography, Input, Select,
   Modal, Form, Popconfirm, message,
 } from 'antd'
+import type { TableColumnsType } from 'antd'
 import { PlusOutlined, SearchOutlined, LockOutlined } from '@ant-design/icons'
 import { usersApi } from '../../api/users'
 import type { User } from '../../types'
@@ -90,7 +91,7 @@ const UserManagePage: React.FC = () => {
     }
   }
 
-  const columns = [
+  const columns: TableColumnsType<User> = [
     { title: '用户名', dataIndex: 'username', key: 'username', width: 150, ellipsis: true },
     { title: '姓名', dataIndex: 'realName', key: 'realName', width: 140, ellipsis: true },
     { title: '学号/工号', dataIndex: 'studentNo', key: 'studentNo', width: 150, ellipsis: true },

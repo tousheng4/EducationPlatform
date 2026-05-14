@@ -37,7 +37,7 @@ const ChatLogsPage: React.FC = () => {
   const loadSessions = () => {
     setLoading(true)
     chatApi
-      .listSessions({ courseId, page, pageSize: 20 })
+      .listTeacherSessions(courseId)
       .then((r) => {
         const all = unwrapChatSessionList(r.data.data)
         const filtered =
@@ -64,12 +64,28 @@ const ChatLogsPage: React.FC = () => {
 
   const columns = [
     {
+      title: '学生',
+      key: 'student',
+      render: (_: unknown, r: ChatSession) => r.studentRealName
+        ? `${r.studentRealName}（${r.studentUsername}）`
+        : `用户#${r.userId}`,
+    },
+    {
+      title: '课程',
+      dataIndex: 'courseName',
+      key: 'courseName',
+    },
+    {
+      title: '班级',
+      dataIndex: 'classGroupName',
+      key: 'classGroupName',
+    },
+    {
       title: '对话标题',
       dataIndex: 'sessionTitle',
       key: 'sessionTitle',
       render: (v: string, r: ChatSession) => v || `对话 #${r.id}`,
     },
-    { title: '课程ID', dataIndex: 'courseId', key: 'courseId', width: 90 },
     {
       title: '创建时间',
       dataIndex: 'createdAt',

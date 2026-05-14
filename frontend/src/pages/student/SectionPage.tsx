@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { List, Card, Tag, Button, Typography, Spin, Alert, Space, message } from 'antd'
 import { FileTextOutlined, FilePdfOutlined, FileWordOutlined, FileOutlined } from '@ant-design/icons'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams, useNavigate, useSearchParams } from 'react-router-dom'
 import { coursesApi } from '../../api/courses'
 import { documentsApi } from '../../api/documents'
 import type { Course, CourseSection, KnowledgeDocument } from '../../types'
@@ -13,6 +13,7 @@ const { Title, Text } = Typography
 
 const SectionPage: React.FC = () => {
   const { sectionId } = useParams<{ sectionId: string }>()
+  const [searchParams] = useSearchParams()
   const navigate = useNavigate()
 
   const [courses, setCourses] = useState<Course[]>([])
@@ -36,27 +37,51 @@ const SectionPage: React.FC = () => {
       return
     }
 
-    // 先获取所有课程
     setLoading(true)
     coursesApi
       .list()
       .then((r) => {
         const courseList = r.data.data || []
-        setCourses(courseList)
-        
+
         if (courseList.length === 0) {
           setError('没有可用的课程')
           setLoading(false)
           return
         }
 
-        // 遍历课程，找到包含目标章节的课程
+        setCourses(courseList)
+
+        // 优先使用 URL 中的 courseId
+        const urlCourseId = searchParams.get('courseId')
+        const targetCourseId = urlCourseId ? Number(urlCourseId) : null
+
         const findSectionInCourses = async () => {
+          // 如果 URL 有 courseId，直接从该课程查找
+          if (targetCourseId) {
+            const course = courseList.find(c => c.id === targetCourseId)
+            if (course) {
+              try {
+                const sectionsR = await coursesApi.getSections(course.id)
+                const courseSections = sectionsR.data.data || []
+                if (courseSections.length > 0) {
+                  setCourseId(course.id)
+                  setSections(courseSections)
+                  setSelectedSection(courseSections[0].id)
+                  setLoading(false)
+                  return
+                }
+              } catch {
+                // 继续尝试其他方式
+              }
+            }
+          }
+
+          // 否则遍历课程查找目标章节
           for (const course of courseList) {
             try {
               const sectionsR = await coursesApi.getSections(course.id)
               const courseSections = sectionsR.data.data || []
-              
+
               if (courseSections.some(s => s.id === Number(sectionId))) {
                 setCourseId(course.id)
                 setSections(courseSections)
@@ -65,11 +90,10 @@ const SectionPage: React.FC = () => {
                 return
               }
             } catch {
-              // 忽略单个课程的错误，继续检查其他课程
+              // 忽略单个课程的错误
             }
           }
-          
-          // 所有课程都检查完毕，仍未找到章节
+
           setError('未找到指定章节')
           setLoading(false)
         }
@@ -80,15 +104,21 @@ const SectionPage: React.FC = () => {
         setError('加载课程失败')
         setLoading(false)
       })
-  }, [sectionId])
+  }, [sectionId, searchParams])
 
   useEffect(() => {
     if (!selectedSection || !courseId) return
     setLoading(true)
     documentsApi
       .list({ courseId: courseId, sectionId: selectedSection, reviewStatus: 'APPROVED', page: 1, pageSize: 50 })
-      .then((r) => setDocuments(r.data.data?.content || []))
-      .catch(() => setError('加载资源失败'))
+      .then((r) => {
+        console.log('docs response:', r.data)
+        setDocuments(r.data.data?.content || [])
+      })
+      .catch((e) => {
+        console.error('docs error:', e)
+        setError('加载资源失败: ' + (e?.message || ''))
+      })
       .finally(() => setLoading(false))
   }, [selectedSection, courseId])
 
@@ -120,7 +150,7 @@ const SectionPage: React.FC = () => {
 
   return (
     <div style={{ display: 'flex', gap: 16 }}>
-      <Card style={{ width: 200, flexShrink: 0 }} size="small" title="章节列表">
+      <Card style={{ width: 260, flexShrink: 0 }} size="small" title={<span style={{ fontSize: 30 }}>章节列表</span>}>
         {sections.length === 0 ? (
           <Text type="secondary">暂无章节</Text>
         ) : (
@@ -136,7 +166,7 @@ const SectionPage: React.FC = () => {
                 marginBottom: 4,
               }}
             >
-              <Text style={{ fontSize: 13, color: selectedSection === s.id ? '#1677ff' : undefined }}>
+              <Text style={{ fontSize: 14, color: selectedSection === s.id ? '#1677ff' : undefined }}>
                 {s.sectionTitle}
               </Text>
             </div>

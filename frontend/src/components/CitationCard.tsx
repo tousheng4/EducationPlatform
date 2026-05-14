@@ -20,8 +20,11 @@ const CitationCard: React.FC<CitationCardProps> = ({ citations, requestId, devMo
   if (!citations || citations.length === 0) return null
 
   return (
-    <div style={{ marginTop: 8, background: '#F5F0E8', padding: '8px 12px', borderRadius: 8, border: '1px solid rgba(201, 169, 110, 0.25)' }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+    <div style={{ marginTop: 8, background: '#F5F0E8', padding: '10px 12px', borderRadius: 8, border: '1px solid rgba(201, 169, 110, 0.28)' }}>
+      <div
+        onClick={() => setExpanded(!expanded)}
+        style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer' }}
+      >
         <Space>
           <FileTextOutlined style={{ color: '#B3193A' }} />
           <Text style={{ fontSize: 13, fontWeight: 500 }}>
@@ -32,7 +35,10 @@ const CitationCard: React.FC<CitationCardProps> = ({ citations, requestId, devMo
           type="link"
           size="small"
           icon={expanded ? <UpOutlined /> : <DownOutlined />}
-          onClick={() => setExpanded(!expanded)}
+          onClick={(event) => {
+            event.stopPropagation()
+            setExpanded(!expanded)
+          }}
           style={{ padding: 0, height: 'auto', color: '#B3193A' }}
         >
           {expanded ? '收起' : '展开'}
@@ -63,8 +69,8 @@ const CitationCard: React.FC<CitationCardProps> = ({ citations, requestId, devMo
                   margin: 0,
                   fontSize: 12,
                   color: '#5C5C5C',
-                  background: '#FFFFFF',
-                  padding: '4px 8px',
+                  background: '#FDFCFB',
+                  padding: '6px 10px',
                   borderLeft: '3px solid #B3193A',
                   borderRadius: '0 4px 4px 0',
                 }}

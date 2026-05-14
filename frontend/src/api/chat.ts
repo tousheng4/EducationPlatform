@@ -43,6 +43,10 @@ export const chatApi = {
   listSessions: (params?: { courseId?: number; page?: number; pageSize?: number }) =>
     request.get<ApiResponse<ChatSession[] | PageResult<ChatSession>>>('/chat/sessions', { params }),
 
+  /** Teacher-only endpoint: list sessions for courses the teacher is assigned to. */
+  listTeacherSessions: (courseId?: number) =>
+    request.get<ApiResponse<ChatSession[]>>('/chat/teacher/sessions', courseId ? { params: { courseId } } : {}),
+
   createSession: (data: CreateSessionRequest) =>
     request.post<ApiResponse<ChatSession>>('/chat/sessions', data),
 

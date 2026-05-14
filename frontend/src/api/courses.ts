@@ -8,6 +8,9 @@ export const coursesApi = {
   getSections: (courseId: number) =>
     request.get<ApiResponse<CourseSection[]>>(`/courses/${courseId}/sections`),
 
+  createSection: (courseId: number, data: { sectionTitle: string; sectionNo?: string }) =>
+    request.post<ApiResponse<CourseSection>>(`/courses/${courseId}/sections`, data),
+
   getClassGroups: (courseId: number) =>
     request.get<ApiResponse<ClassGroup[]>>(`/courses/${courseId}/class-groups`),
 

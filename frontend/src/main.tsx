@@ -43,8 +43,6 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
             siderBg: '#FFFFFF',
             headerBg: '#FFFFFF',
             bodyBg: '#F8F5F0',
-            textColor: '#1A1A1A',
-            textColorSecondary: '#5C5C5C',
           },
           Menu: {
             darkItemBg: 'transparent',
@@ -59,7 +57,6 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
           Button: {
             primaryShadow: '0 2px 8px rgba(179, 25, 58, 0.2)',
             defaultShadow: 'none',
-            defaultBorderColor: 'rgba(26, 26, 26, 0.12)',
             defaultColor: '#5C5C5C',
             borderRadius: 6,
           },
@@ -102,7 +99,6 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
           },
           Tag: {
             defaultBg: 'transparent',
-            defaultBorderColor: 'rgba(26, 26, 26, 0.12)',
           },
           Tooltip: {
             colorBgSpotlight: '#FFFFFF',

@@ -51,6 +51,9 @@ const TeacherLayout: React.FC = () => {
         {/* Sider Title */}
         <div style={{
           padding: '24px 20px',
+          display: 'flex',
+          alignItems: 'center',
+          gap: 10,
           color: '#1A1A1A',
           fontFamily: "'Playfair Display', serif",
           fontWeight: 600,
@@ -59,6 +62,7 @@ const TeacherLayout: React.FC = () => {
           marginBottom: 8,
           letterSpacing: '0.02em',
         }}>
+          <img src="/icon.png" alt="logo" style={{ width: 28, height: 28, objectFit: 'contain' }} />
           教师工作台
         </div>
 

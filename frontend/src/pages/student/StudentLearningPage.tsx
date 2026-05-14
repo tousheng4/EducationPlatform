@@ -173,7 +173,7 @@ const StudentLearningPage: React.FC = () => {
         return (
           <div style={{ padding: '12px 0' }}>
             {sectionDocuments.length === 0 ? (
-              <Empty description="暂无资源" size="small" />
+              <Empty description="暂无资源" imageStyle={{ height: 48 }} />
             ) : (
               <List
                 size="small"
@@ -184,8 +184,8 @@ const StudentLearningPage: React.FC = () => {
                     style={{
                       padding: '8px 12px',
                       cursor: 'pointer',
-                      background: doc.id === Number(documentId) ? '#e6f4ff' : 'transparent',
-                      borderRadius: 4,
+                      background: doc.id === Number(documentId) ? 'rgba(169, 45, 58, 0.08)' : 'transparent',
+                      borderRadius: 8,
                       marginBottom: 4,
                       transition: 'all 0.3s',
                     }}
@@ -198,7 +198,7 @@ const StudentLearningPage: React.FC = () => {
                           ellipsis
                           style={{
                             fontSize: 12,
-                            color: doc.id === Number(documentId) ? '#1677ff' : 'inherit',
+                            color: doc.id === Number(documentId) ? '#A92D3A' : 'inherit',
                             fontWeight: doc.id === Number(documentId) ? 600 : 400,
                           }}
                         >
@@ -338,30 +338,34 @@ const StudentLearningPage: React.FC = () => {
   }
 
   return (
-    <Layout style={{ minHeight: '100vh', background: '#fff' }}>
+    <Layout className="student-reader-shell" style={{ minHeight: 'auto', background: 'transparent' }}>
       <Header
+        className="student-reader-header"
         style={{
-          background: '#fff',
-          borderBottom: '1px solid #f0f0f0',
-          padding: '0 24px',
+          background: 'rgba(255, 252, 247, 0.9)',
+          border: '1px solid rgba(91, 69, 49, 0.12)',
+          borderBottom: '1px solid rgba(91, 69, 49, 0.12)',
+          borderRadius: '16px 16px 0 0',
+          padding: '0 18px',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          height: 64,
-          boxShadow: '0 1px 4px rgba(0,21,41,.08)',
+          height: 68,
+          boxShadow: 'none',
           minWidth: 0,
         }}
       >
-        <Space size="large" style={{ flex: 1, minWidth: 0, overflow: 'hidden' }}>
+        <Space size={14} style={{ flex: 1, minWidth: 0, overflow: 'hidden' }}>
           <Button
             type="text"
             icon={<ArrowLeftOutlined />}
             onClick={() => navigate(-1)}
+            className="student-reader-back"
           />
           <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0, overflow: 'hidden' }}>
             <Breadcrumb
               items={[
-                { title: '返回章节', onClick: () => navigate(-1), style: { cursor: 'pointer', color: '#1677ff' } },
+                { title: <span style={{ cursor: 'pointer', color: '#A92D3A' }}>返回章节</span>, onClick: () => navigate(-1) },
                 { title: sectionTitle || '章节' },
               ]}
               style={{ fontSize: 12 }}
@@ -377,15 +381,28 @@ const StudentLearningPage: React.FC = () => {
             type="text"
             icon={sidebarVisible ? <CloseOutlined /> : <MenuOutlined />}
             onClick={() => setSidebarVisible(!sidebarVisible)}
+            className="student-reader-toggle"
           />
         </Tooltip>
       </Header>
 
-      <Layout style={{ flex: 1, display: 'flex', overflow: 'hidden' }}>
+      <Layout
+        className="student-reader-body"
+        style={{
+          flex: 1,
+          display: 'flex',
+          overflow: 'hidden',
+          background: 'rgba(255, 252, 247, 0.72)',
+          border: '1px solid rgba(91, 69, 49, 0.12)',
+          borderTop: 0,
+          borderRadius: '0 0 16px 16px',
+        }}
+      >
         <Content
+          className="student-reader-content"
           style={{
-            padding: 24,
-            background: '#fafafa',
+            padding: 20,
+            background: 'transparent',
             overflow: 'auto',
             display: 'flex',
             justifyContent: 'center',
@@ -394,12 +411,13 @@ const StudentLearningPage: React.FC = () => {
           }}
         >
           <div
+            className="student-reader-document"
             style={{
               width: '100%',
-              maxWidth: 900,
+              maxWidth: 840,
               background: '#fff',
-              borderRadius: 8,
-              boxShadow: '0 1px 4px rgba(0,21,41,.08)',
+              borderRadius: 14,
+              boxShadow: '0 16px 42px rgba(59, 45, 34, 0.08)',
               overflow: 'hidden',
               display: 'flex',
               flexDirection: 'column',
@@ -489,10 +507,11 @@ const StudentLearningPage: React.FC = () => {
 
         {sidebarVisible && (
           <Sider
-            width={280}
+            width={248}
+            className="student-reader-sider"
             style={{
-              background: '#fff',
-              borderLeft: '1px solid #f0f0f0',
+              background: 'rgba(255, 252, 247, 0.94)',
+              borderLeft: '1px solid rgba(91, 69, 49, 0.12)',
               overflow: 'auto',
               flexShrink: 0,
             }}
@@ -511,7 +530,7 @@ const StudentLearningPage: React.FC = () => {
                 children: renderSidebarContent(),
               }))}
               style={{ height: '100%' }}
-              tabBarStyle={{ padding: '12px 16px', borderBottom: '1px solid #f0f0f0' }}
+              tabBarStyle={{ padding: '10px 14px', borderBottom: '1px solid rgba(91, 69, 49, 0.10)' }}
             />
           </Sider>
         )}

@@ -39,7 +39,7 @@ const AnalyticsPage: React.FC = () => {
       documentsApi.list({ courseId, reviewStatus: 'APPROVED', page: 1, pageSize: 1 }),
       surveysApi.list({ courseId, page: 1, pageSize: 1 }),
       surveysApi.list({ courseId, status: 'PUBLISHED', page: 1, pageSize: 1 }),
-      chatApi.listSessions({ courseId, page: 1, pageSize: 1 }),
+      chatApi.listTeacherSessions(courseId),
     ])
       .then(([allDocs, approvedDocs, allSurveys, publishedSurveys, sessions]) => {
         setStats({

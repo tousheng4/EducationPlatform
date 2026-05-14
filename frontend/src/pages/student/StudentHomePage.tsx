@@ -38,192 +38,92 @@ const StudentHomePage: React.FC = () => {
 
   if (loading) {
     return (
-      <div style={{ display: 'flex', justifyContent: 'center', padding: 60 }}>
+      <div className="student-home-loading">
         <Spin size="large" />
       </div>
     )
   }
 
+  const stats = [
+    {
+      label: '我的课程',
+      value: courses.length,
+      unit: '门',
+      icon: <BookOutlined />,
+      action: () => navigate(`/student/sections/1?courseId=${courses[0]?.id || ''}`),
+    },
+    {
+      label: '待填问卷',
+      value: surveys.length,
+      unit: '份',
+      icon: <FormOutlined />,
+      action: () => navigate('/student/surveys'),
+    },
+    {
+      label: '学习记录',
+      value: '查看详情',
+      icon: <HistoryOutlined />,
+      action: () => navigate('/student/records'),
+    },
+  ]
+
   return (
-    <div style={{ position: 'relative' }}>
-      {/* Art Deco top line decoration */}
-      <div style={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: 16,
-        marginBottom: 40,
-      }}>
-        <div style={{ flex: 1, height: 1, background: 'linear-gradient(90deg, rgba(179, 25, 58, 0.3), transparent)' }} />
-        <svg width="40" height="12" viewBox="0 0 40 12" fill="none">
-          <path d="M0 6 L15 6 L20 0 L25 12 L30 6 L40 6" stroke="#C9A96E" strokeWidth="1" fill="none" />
-        </svg>
-        <div style={{ flex: 1, height: 1, background: 'linear-gradient(90deg, transparent, rgba(179, 25, 58, 0.3))' }} />
-      </div>
+    <div className="student-home">
+      <section className="student-hero">
+        <div className="student-hero-copy">
+          <Text className="student-eyebrow">课程学习工作台</Text>
+          <Title level={1} className="student-hero-title">
+            你好，{userInfo?.realName || '同学'}
+          </Title>
+          <Text className="student-hero-subtitle">
+            从课程章节、智能问答和问卷反馈进入今天的学习任务。
+          </Text>
+        </div>
 
-      {/* Large Welcome Title */}
-      <div style={{ marginBottom: 48 }}>
-        <Title
-          level={1}
-          style={{
-            fontFamily: "'Playfair Display', Georgia, serif",
-            fontSize: 42,
-            fontWeight: 600,
-            color: '#1A1A1A',
-            margin: 0,
-            lineHeight: 1.2,
-            letterSpacing: '-0.01em',
-          }}
-        >
-          你好，{userInfo?.realName}
-        </Title>
-        <Text
-          style={{
-            display: 'block',
-            marginTop: 8,
-            fontSize: 15,
-            color: '#5C5C5C',
-            fontFamily: "'DM Sans', sans-serif",
-          }}
-        >
-          欢迎使用课程学习平台
-        </Text>
-      </div>
+        <button className="student-ai-entry" type="button" onClick={() => navigate('/student/chat')}>
+          <span className="student-ai-entry-icon">
+            <MessageOutlined />
+          </span>
+          <span>
+            <span className="student-ai-entry-kicker">AI 学习助手</span>
+            <span className="student-ai-entry-title">提问课程内容</span>
+          </span>
+          <RightOutlined className="student-ai-entry-arrow" />
+        </button>
+      </section>
 
-      {/* Stats Section - Asymmetric layout */}
-      <Row gutter={[20, 20]} style={{ marginBottom: 48 }}>
-        {/* Stat Card 1 */}
-        <Col span={8}>
-          <Card
-            style={{
-              background: '#FFFFFF',
-              border: '1px solid rgba(26, 26, 26, 0.08)',
-              borderRadius: 10,
-              height: '100%',
-              transition: 'all 0.25s ease',
-            }}
-            styles={{ body: { padding: '28px 24px' } }}
-            hoverable
-            onClick={() => navigate('/student/sections/1')}
-          >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-              <div>
-                <Text style={{ fontSize: 13, color: '#5C5C5C', fontFamily: "'DM Sans', sans-serif", display: 'block', marginBottom: 8 }}>我的课程</Text>
-                <div style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: 48, fontWeight: 700, color: '#B3193A', lineHeight: 1 }}>
-                  {courses.length}
+      <Row gutter={[18, 18]}>
+        {stats.map((stat) => (
+          <Col xs={24} md={8} key={stat.label}>
+            <Card className="student-metric-card" styles={{ body: { padding: 0 } }} onClick={stat.action} hoverable>
+              <div className="student-metric-main">
+                <Text className="student-metric-label">{stat.label}</Text>
+                <span className="student-metric-icon">{stat.icon}</span>
+              </div>
+              {typeof stat.value === 'number' ? (
+                <div className="student-metric-value-row">
+                  <span className="student-metric-value">{stat.value}</span>
+                  <span className="student-metric-unit">{stat.unit}</span>
                 </div>
-              </div>
-              <div style={{
-                width: 48,
-                height: 48,
-                borderRadius: '50%',
-                background: 'rgba(179, 25, 58, 0.08)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}>
-                <BookOutlined style={{ fontSize: 20, color: '#B3193A' }} />
-              </div>
-            </div>
-            <div style={{ marginTop: 16, height: 2, background: 'linear-gradient(90deg, rgba(179, 25, 58, 0.15), transparent)', borderRadius: 1 }} />
-          </Card>
-        </Col>
-
-        {/* Stat Card 2 */}
-        <Col span={8}>
-          <Card
-            style={{
-              background: '#FFFFFF',
-              border: '1px solid rgba(26, 26, 26, 0.08)',
-              borderRadius: 10,
-              height: '100%',
-              transition: 'all 0.25s ease',
-            }}
-            styles={{ body: { padding: '28px 24px' } }}
-            hoverable
-            onClick={() => navigate('/student/surveys')}
-          >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-              <div>
-                <Text style={{ fontSize: 13, color: '#5C5C5C', fontFamily: "'DM Sans', sans-serif", display: 'block', marginBottom: 8 }}>待填问卷</Text>
-                <div style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: 48, fontWeight: 700, color: '#B3193A', lineHeight: 1 }}>
-                  {surveys.length}
+              ) : (
+                <div className="student-metric-action-row">
+                  <span className="student-metric-action-text">{stat.value}</span>
+                  <RightOutlined />
                 </div>
-                <Text style={{ fontSize: 12, color: '#999' }}>份</Text>
-              </div>
-              <div style={{
-                width: 48,
-                height: 48,
-                borderRadius: '50%',
-                background: 'rgba(179, 25, 58, 0.08)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}>
-                <FormOutlined style={{ fontSize: 20, color: '#B3193A' }} />
-              </div>
-            </div>
-            <div style={{ marginTop: 16, height: 2, background: 'linear-gradient(90deg, rgba(179, 25, 58, 0.15), transparent)', borderRadius: 1 }} />
-          </Card>
-        </Col>
-
-        {/* Stat Card 3 - Wide */}
-        <Col span={8}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 20, height: '100%' }}>
-            <Card
-              style={{
-                background: '#FFFFFF',
-                border: '1px solid rgba(179, 25, 58, 0.2)',
-                borderRadius: 10,
-                flex: 1,
-                cursor: 'pointer',
-                transition: 'all 0.25s ease',
-              }}
-              styles={{ body: { padding: '20px 24px', height: '100%' } }}
-              hoverable
-              onClick={() => navigate('/student/chat')}
-            >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', height: '100%' }}>
-                <div>
-                  <Text style={{ fontSize: 13, color: '#5C5C5C', fontFamily: "'DM Sans', sans-serif", display: 'block', marginBottom: 6 }}>智能问答</Text>
-                  <Text style={{ fontSize: 15, color: '#1A1A1A', fontFamily: "'Playfair Display', serif", fontWeight: 600 }}>立即提问</Text>
-                </div>
-                <MessageOutlined style={{ fontSize: 24, color: '#B3193A' }} />
-              </div>
+              )}
             </Card>
-            <Card
-              style={{
-                background: '#FFFFFF',
-                border: '1px solid rgba(26, 26, 26, 0.08)',
-                borderRadius: 10,
-                flex: 1,
-                cursor: 'pointer',
-                transition: 'all 0.25s ease',
-              }}
-              styles={{ body: { padding: '20px 24px', height: '100%' } }}
-              hoverable
-              onClick={() => navigate('/student/records')}
-            >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', height: '100%' }}>
-                <div>
-                  <Text style={{ fontSize: 13, color: '#5C5C5C', fontFamily: "'DM Sans', sans-serif", display: 'block', marginBottom: 6 }}>学习记录</Text>
-                  <Text style={{ fontSize: 15, color: '#1A1A1A', fontFamily: "'Playfair Display', serif", fontWeight: 600 }}>查看详情</Text>
-                </div>
-                <HistoryOutlined style={{ fontSize: 20, color: '#B3193A' }} />
-              </div>
-            </Card>
-          </div>
-        </Col>
+          </Col>
+        ))}
       </Row>
 
-      {/* Content Section */}
-      <Row gutter={20}>
-        {/* Course List */}
-        <Col span={15}>
+      <Row gutter={[18, 18]}>
+        <Col xs={24} xl={15}>
           <Card
+            className="student-panel"
             title={
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <BookOutlined style={{ color: '#B3193A' }} />
-                <span style={{ fontFamily: "'Playfair Display', serif", fontWeight: 600 }}>我的课程</span>
+              <div className="student-panel-title">
+                <BookOutlined />
+                <span>我的课程</span>
               </div>
             }
             extra={
@@ -231,83 +131,43 @@ const StudentHomePage: React.FC = () => {
                 type="link"
                 size="small"
                 onClick={() => navigate('/student/sections/1')}
-                style={{ color: '#B3193A', padding: 0, display: 'flex', alignItems: 'center', gap: 4 }}
+                className="student-panel-link"
               >
-                查看全部 <RightOutlined style={{ fontSize: 10 }} />
+                查看全部 <RightOutlined />
               </Button>
             }
-            style={{
-              background: '#FFFFFF',
-              border: '1px solid rgba(26, 26, 26, 0.08)',
-              borderRadius: 10,
-            }}
-            styles={{ body: { padding: '0 24px 24px' } }}
+            styles={{ body: { padding: 0 } }}
           >
             {courses.length === 0 ? (
-              <div style={{ padding: '40px 0', textAlign: 'center' }}>
-                <Text type="secondary">暂未加入任何课程</Text>
+              <div className="student-empty-state">
+                <BookOutlined />
+                <Text>暂未加入任何课程</Text>
               </div>
             ) : (
               <List
                 dataSource={courses}
                 renderItem={(course, index) => (
                   <List.Item
-                    style={{
-                      padding: '20px 0',
-                      borderBottom: index < courses.length - 1 ? '1px solid rgba(26, 26, 26, 0.06)' : 'none',
-                    }}
+                    className="student-list-item"
+                    style={{ borderBottom: index < courses.length - 1 ? '1px solid var(--border-subtle)' : 'none' }}
                     actions={[
                       <Button
                         type="primary"
                         size="small"
                         key="enter"
                         onClick={() => navigate(`/student/sections/1?courseId=${course.id}`)}
-                        style={{
-                          background: '#B3193A',
-                          borderColor: '#B3193A',
-                          borderRadius: 4,
-                        }}
                       >
                         进入学习
                       </Button>,
                     ]}
                   >
                     <List.Item.Meta
-                      avatar={
-                        <div style={{
-                          width: 44,
-                          height: 44,
-                          borderRadius: 8,
-                          background: 'rgba(179, 25, 58, 0.08)',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          fontFamily: "'Playfair Display', serif",
-                          fontSize: 18,
-                          fontWeight: 700,
-                          color: '#B3193A',
-                        }}>
-                          {course.courseName.charAt(0)}
-                        </div>
-                      }
-                      title={
-                        <Text style={{ fontFamily: "'Playfair Display', serif", fontWeight: 600, fontSize: 15 }}>
-                          {course.courseName}
-                        </Text>
-                      }
+                      avatar={<div className="student-course-avatar">{course.courseName.charAt(0)}</div>}
+                      title={<Text className="student-list-title">{course.courseName}</Text>}
                       description={
-                        <Space size={12} style={{ marginTop: 4 }}>
-                          <Text type="secondary" style={{ fontSize: 12 }}>{course.courseCode}</Text>
-                          <Tag
-                            color={course.status === 'ACTIVE' ? 'green' : 'default'}
-                            style={{
-                              fontSize: 11,
-                              borderRadius: 3,
-                              background: course.status === 'ACTIVE' ? 'rgba(82, 196, 26, 0.08)' : 'transparent',
-                              border: course.status === 'ACTIVE' ? '1px solid rgba(82, 196, 26, 0.2)' : '1px solid rgba(26, 26, 26, 0.1)',
-                              color: course.status === 'ACTIVE' ? '#52c41a' : '#999',
-                            }}
-                          >
+                        <Space size={10} wrap>
+                          <Text type="secondary" className="student-list-meta">{course.courseCode}</Text>
+                          <Tag color={course.status === 'ACTIVE' ? 'green' : 'default'}>
                             {course.status === 'ACTIVE' ? '进行中' : course.status}
                           </Tag>
                         </Space>
@@ -320,13 +180,13 @@ const StudentHomePage: React.FC = () => {
           </Card>
         </Col>
 
-        {/* Survey List */}
-        <Col span={9}>
+        <Col xs={24} xl={9}>
           <Card
+            className="student-panel"
             title={
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <FormOutlined style={{ color: '#B3193A' }} />
-                <span style={{ fontFamily: "'Playfair Display', serif", fontWeight: 600 }}>待填问卷</span>
+              <div className="student-panel-title">
+                <FormOutlined />
+                <span>待填问卷</span>
               </div>
             }
             extra={
@@ -334,67 +194,39 @@ const StudentHomePage: React.FC = () => {
                 type="link"
                 size="small"
                 onClick={() => navigate('/student/surveys')}
-                style={{ color: '#B3193A', padding: 0, display: 'flex', alignItems: 'center', gap: 4 }}
+                className="student-panel-link"
               >
-                查看全部 <RightOutlined style={{ fontSize: 10 }} />
+                查看全部 <RightOutlined />
               </Button>
             }
-            style={{
-              background: '#FFFFFF',
-              border: '1px solid rgba(26, 26, 26, 0.08)',
-              borderRadius: 10,
-            }}
-            styles={{ body: { padding: '0 24px 24px' } }}
+            styles={{ body: { padding: 0 } }}
           >
             {surveys.length === 0 ? (
-              <div style={{ padding: '40px 0', textAlign: 'center' }}>
-                <Text type="secondary">暂无待填写的问卷</Text>
+              <div className="student-empty-state">
+                <FormOutlined />
+                <Text>暂无待填写的问卷</Text>
               </div>
             ) : (
               <List
                 dataSource={surveys}
                 renderItem={(s, index) => (
                   <List.Item
-                    style={{
-                      padding: '16px 0',
-                      borderBottom: index < surveys.length - 1 ? '1px solid rgba(26, 26, 26, 0.06)' : 'none',
-                    }}
+                    className="student-list-item"
+                    style={{ borderBottom: index < surveys.length - 1 ? '1px solid var(--border-subtle)' : 'none' }}
                     actions={[
                       <Button
                         type="primary"
                         size="small"
                         key="fill"
                         onClick={() => navigate(`/student/surveys/${s.id}`)}
-                        style={{
-                          background: '#B3193A',
-                          borderColor: '#B3193A',
-                          borderRadius: 4,
-                        }}
                       >
                         填写
                       </Button>,
                     ]}
                   >
                     <List.Item.Meta
-                      title={
-                        <Text ellipsis style={{ maxWidth: 140, fontFamily: "'DM Sans', sans-serif", fontWeight: 500, fontSize: 14 }}>
-                          {s.title}
-                        </Text>
-                      }
-                      description={s.isAnonymous ? (
-                        <Tag
-                          style={{
-                            marginTop: 4,
-                            fontSize: 10,
-                            background: 'rgba(179, 25, 58, 0.06)',
-                            border: '1px solid rgba(179, 25, 58, 0.15)',
-                            color: '#B3193A',
-                            borderRadius: 3,
-                          }}
-                        >
-                          匿名
-                        </Tag>
-                      ) : null}
+                      title={<Text className="student-list-title">{s.title}</Text>}
+                      description={s.isAnonymous ? <Tag color="gold">匿名</Tag> : null}
                     />
                   </List.Item>
                 )}
@@ -403,13 +235,6 @@ const StudentHomePage: React.FC = () => {
           </Card>
         </Col>
       </Row>
-
-      {/* Bottom decorative line */}
-      <div style={{
-        marginTop: 48,
-        height: 1,
-        background: 'linear-gradient(90deg, transparent, rgba(201, 169, 110, 0.4), transparent)',
-      }} />
     </div>
   )
 }

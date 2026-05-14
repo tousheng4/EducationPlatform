@@ -46,6 +46,7 @@ describe('ResourceDetailPage', () => {
       processingStatus: 'NOT_PROCESSED',
       uploaderId: 1,
       allowDownload: true,
+      isVisible: true,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     }
@@ -83,6 +84,7 @@ describe('ResourceDetailPage', () => {
       processingStatus: 'PROCESSING',
       uploaderId: 1,
       allowDownload: true,
+      isVisible: true,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     }
@@ -122,6 +124,7 @@ describe('ResourceDetailPage', () => {
       processingStatus: 'SUCCESS',
       uploaderId: 1,
       allowDownload: true,
+      isVisible: true,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     }
@@ -142,4 +145,3 @@ describe('ResourceDetailPage', () => {
     await waitFor(() => expect(screen.getByText(previewText)).toBeInTheDocument())
   })
 })
-

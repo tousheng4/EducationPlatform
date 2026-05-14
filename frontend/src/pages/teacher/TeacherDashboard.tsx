@@ -57,28 +57,14 @@ const TeacherDashboard: React.FC = () => {
   }
 
   return (
-    <div style={{ position: 'relative' }}>
-      {/* Art Deco top decoration */}
-      <div style={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: 16,
-        marginBottom: 40,
-      }}>
-        <div style={{ flex: 1, height: 1, background: 'linear-gradient(90deg, rgba(179, 25, 58, 0.3), transparent)' }} />
-        <svg width="40" height="12" viewBox="0 0 40 12" fill="none">
-          <path d="M0 6 L15 6 L20 0 L25 12 L30 6 L40 6" stroke="#C9A96E" strokeWidth="1" fill="none" />
-        </svg>
-        <div style={{ flex: 1, height: 1, background: 'linear-gradient(90deg, transparent, rgba(179, 25, 58, 0.3))' }} />
-      </div>
-
-      {/* Large Welcome Title */}
-      <div style={{ marginBottom: 48 }}>
+    <div className="page-shell">
+      <div className="page-heading">
+        <div>
         <Title
           level={1}
           style={{
             fontFamily: "'Playfair Display', Georgia, serif",
-            fontSize: 40,
+            fontSize: 38,
             fontWeight: 600,
             color: '#1A1A1A',
             margin: 0,
@@ -99,12 +85,13 @@ const TeacherDashboard: React.FC = () => {
         >
           {userInfo?.realName}，欢迎回来
         </Text>
+        </div>
       </div>
 
-      {/* Quick Action Cards */}
-      <Row gutter={[20, 20]} style={{ marginBottom: 48 }}>
+      <Row gutter={[20, 20]}>
         <Col span={6}>
           <Card
+            className="action-card"
             hoverable
             onClick={() => navigate('/teacher/resources/upload')}
             style={{
@@ -135,6 +122,7 @@ const TeacherDashboard: React.FC = () => {
         </Col>
         <Col span={6}>
           <Card
+            className="action-card"
             hoverable
             onClick={() => navigate('/teacher/resources')}
             style={{
@@ -165,6 +153,7 @@ const TeacherDashboard: React.FC = () => {
         </Col>
         <Col span={6}>
           <Card
+            className="action-card"
             hoverable
             onClick={() => navigate('/teacher/surveys')}
             style={{
@@ -195,6 +184,7 @@ const TeacherDashboard: React.FC = () => {
         </Col>
         <Col span={6}>
           <Card
+            className="action-card"
             hoverable
             onClick={() => navigate('/teacher/chat-logs')}
             style={{
@@ -225,10 +215,10 @@ const TeacherDashboard: React.FC = () => {
         </Col>
       </Row>
 
-      {/* Stats Row */}
-      <Row gutter={20} style={{ marginBottom: 40 }}>
+      <Row gutter={20}>
         <Col span={8}>
           <Card
+            className="metric-card"
             style={{
               background: '#FFFFFF',
               border: '1px solid rgba(26, 26, 26, 0.08)',
@@ -249,6 +239,7 @@ const TeacherDashboard: React.FC = () => {
         </Col>
         <Col span={8}>
           <Card
+            className="metric-card"
             style={{
               background: pendingCount > 0 ? 'rgba(250, 173, 20, 0.06)' : '#FFFFFF',
               border: pendingCount > 0 ? '1px solid rgba(250, 173, 20, 0.2)' : '1px solid rgba(26, 26, 26, 0.08)',
@@ -269,6 +260,7 @@ const TeacherDashboard: React.FC = () => {
         </Col>
         <Col span={8}>
           <Card
+            className="metric-card"
             style={{
               background: '#FFFFFF',
               border: '1px solid rgba(26, 26, 26, 0.08)',
@@ -289,11 +281,11 @@ const TeacherDashboard: React.FC = () => {
         </Col>
       </Row>
 
-      {/* Content Section */}
       <Row gutter={20}>
         {/* Recent Documents */}
         <Col span={14}>
           <Card
+            className="content-panel"
             title={
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <FileTextOutlined style={{ color: '#B3193A' }} />
@@ -383,6 +375,7 @@ const TeacherDashboard: React.FC = () => {
         {/* My Courses */}
         <Col span={10}>
           <Card
+            className="content-panel"
             title={
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <CheckCircleOutlined style={{ color: '#B3193A' }} />
@@ -452,12 +445,6 @@ const TeacherDashboard: React.FC = () => {
         </Col>
       </Row>
 
-      {/* Bottom decorative line */}
-      <div style={{
-        marginTop: 48,
-        height: 1,
-        background: 'linear-gradient(90deg, transparent, rgba(201, 169, 110, 0.4), transparent)',
-      }} />
     </div>
   )
 }

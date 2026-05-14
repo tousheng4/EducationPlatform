@@ -1,7 +1,7 @@
 import React from 'react'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { vi } from 'vitest'
+import { afterEach, vi } from 'vitest'
 import type { ChatSession, ChatMessage, CitationItem } from '../../types'
 
 vi.mock('../../api/chat', () => ({
@@ -30,6 +30,11 @@ vi.mock('../../api/courses', () => ({
 import { chatApi } from '../../api/chat'
 
 describe('ChatPage status rendering', () => {
+  afterEach(() => {
+    cleanup()
+    vi.clearAllMocks()
+  })
+
   it('shows NO_EVIDENCE assistant status', async () => {
     const session: ChatSession = {
       id: 1,
@@ -258,4 +263,3 @@ describe('ChatPage status rendering', () => {
     await waitFor(() => expect(screen.getByText('加载对话列表失败')).toBeInTheDocument())
   })
 })
-

@@ -45,7 +45,8 @@ export const STORAGE_KEYS = {
   USER_ROLES: 'user_roles',
 } as const;
 
-export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/api/v1';
+// 生产环境用 /api/v1 (通过 nginx/vite proxy 转发)，开发环境保持相对路径
+export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api/v1';
 
 export const PAGE_SIZE_DEFAULT = 20;
 export const PAGE_SIZE_OPTIONS = ['10', '20', '50', '100'];
