@@ -1,7 +1,18 @@
 {
   "permissions": {
     "allow": [
-      "WebFetch(domain:api-docs.deepseek.com)"
+      "WebFetch(domain:api-docs.deepseek.com)",
+      "Bash(sqlcmd:*)",
+      "Bash(mvn compile:*)",
+      "Bash(java -version)",
+      "Bash(mvn -version)",
+      "Bash(where java:*)",
+      "Read(//c/Program Files/Java/**)",
+      "Bash(curl:*)",
+      "Bash(ls target/*.log)",
+      "Bash(where watchexec:*)",
+      "Bash(where nodemon:*)",
+      "Bash(where chokidar:*)"
     ]
   }
 }

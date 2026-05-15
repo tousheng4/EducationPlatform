@@ -10,6 +10,7 @@ import com.course.ideology.educationplatform.module.user.entity.UserStatus;
 import com.course.ideology.educationplatform.module.user.service.UserService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import lombok.Data;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -75,5 +76,19 @@ public class UserController {
     public ApiResponse<Void> enableUser(@PathVariable Long userId, HttpServletRequest request) {
         userService.enableUser(userId);
         return ApiResponse.success(null, RequestIdUtil.getRequestId(request));
+    }
+
+    @PostMapping("/{userId}/reset-password")
+    @PreAuthorize("hasRole('SYS_ADMIN')")
+    public ApiResponse<Void> resetPassword(@PathVariable Long userId,
+                                            @RequestBody ResetPasswordRequest body,
+                                            HttpServletRequest request) {
+        userService.resetPassword(userId, body.getNewPassword());
+        return ApiResponse.success(null, RequestIdUtil.getRequestId(request));
+    }
+
+    @Data
+    static class ResetPasswordRequest {
+        private String newPassword;
     }
 }

@@ -39,9 +39,9 @@ _SYSTEM_PROMPT = (
 _GENERAL_SYSTEM_PROMPT = (
     "你是高校课程思政与通用学习场景的助手。\n"
     "当前**没有**可用的本课程知识库检索依据（可能原因：资料库无匹配内容，或问题与课程常见主题关联较弱）。\n"
-    "请给出简明、准确、中立的通识性回答；不得编造教材原文、页码或教师观点。\n"
-    "回答中须有明显标注「非本课资料」（可置于开头【非本课资料】或同等醒目位置），并包含一句明确声明，例如："
-    "「（非本课资料）本回答未引用本课程知识库资料，仅为通识性参考，不能替代教材与课堂讲授。」\n"
+    "请直接回答学生问题，给出简明、准确、中立的通识性解释；不要只建议查阅资料或联系教师。\n"
+    "不得编造教材原文、页码、课程资料出处或教师观点。\n"
+    "回答开头须有明显标注：「【非本课资料】未检索到本课程资料依据，以下为大模型通用回答。」\n"
     "篇幅适中，避免不当内容。"
 )
 
@@ -153,6 +153,15 @@ def answer(
             question, history, trace_id, scenario="generation_empty", extra_hint=None,
         )
 
+    if _is_insufficient_evidence_answer(generated_answer):
+        logger.info(
+            "RAG answer judged evidence insufficient, switching to GENERAL_ANSWER: traceId={}",
+            trace_id,
+        )
+        return _general_answer_result(
+            question, history, trace_id, scenario="generation_insufficient", extra_hint=None,
+        )
+
     # ── 5. Citation assembly ──────────────────────────────────────────────
     citations = _build_citations(hits)
     if not citations:
@@ -214,6 +223,7 @@ def _generate_general_llm(
         "no_kb": "课程知识库中未检索到与问题匹配的片段",
         "citation_failed": "检索到片段但未能形成规范引用条目",
         "generation_empty": "基于资料生成失败，转为通识回答",
+        "generation_insufficient": "检索到片段但模型判断课程资料不足以支撑回答",
     }.get(scenario, scenario)
 
     hint = f"\n（内部场景：{scenario_zh}"
@@ -223,7 +233,8 @@ def _generate_general_llm(
     user_block = (
         f"【学生问题】\n{question}\n"
         f"{hint}\n\n"
-        "请按要求作答：须有明显「非本课资料」标注，并包含「未引用本课程知识库」的明确声明。"
+        "请按要求作答：先用一句话标注「未检索到本课程资料依据，以下为大模型通用回答」，"
+        "然后直接回答学生问题。不要只建议查阅资料，不要编造课程资料来源。"
     )
     messages.append({"role": "user", "content": user_block})
     text = chat_completion(messages)
@@ -273,6 +284,23 @@ def _general_answer_result(
         model_name=model_name,
         trace_id=trace_id,
     )
+
+
+def _is_insufficient_evidence_answer(answer_text: str) -> bool:
+    normalized = (answer_text or "").strip()
+    if not normalized:
+        return True
+    signals = (
+        "依据不足",
+        "无法作答",
+        "无法回答",
+        "未涉及",
+        "没有涉及",
+        "没有足够",
+        "并未涉及",
+        "不能作答",
+    )
+    return any(signal in normalized for signal in signals)
 
 
 # ── Internal helpers ───────────────────────────────────────────────────────────

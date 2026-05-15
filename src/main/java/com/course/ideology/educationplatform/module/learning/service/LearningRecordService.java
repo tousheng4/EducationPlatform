@@ -163,6 +163,12 @@ public class LearningRecordService {
         long chatCount = allRecords.stream()
                 .filter(r -> "CHAT_QUESTION".equals(r.getActionType()))
                 .count();
+
+        // Also count from chat_sessions as fallback
+        if (chatCount == 0 && studentId != null) {
+            List<ChatSession> chatSessions = chatSessionRepository.findByUserIdAndCourseId(studentId, courseId);
+            chatCount = chatSessions.size();
+        }
         
         String lastActivityTime = allRecords.stream()
                 .map(LearningRecord::getCreatedAt)

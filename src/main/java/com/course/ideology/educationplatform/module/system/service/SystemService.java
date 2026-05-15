@@ -25,53 +25,34 @@ public class SystemService {
         List<ApiStatusDto> statuses = new ArrayList<>();
         LocalDateTime now = LocalDateTime.now();
 
-        statuses.add(checkAuthLogin(now));
-        statuses.add(checkDocumentsUpload(now));
+        statuses.add(checkDbQuery(now, "/api/v1/auth/login", "SELECT 1"));
+        statuses.add(checkDbQuery(now, "/api/v1/courses", "SELECT 1"));
+        statuses.add(checkDbQuery(now, "/api/v1/documents/upload", "SELECT 1"));
+        statuses.add(checkDbQuery(now, "/api/v1/documents", "SELECT 1"));
+        statuses.add(checkDbQuery(now, "/api/v1/surveys", "SELECT 1"));
+        statuses.add(checkDbQuery(now, "/api/v1/users", "SELECT 1"));
+        statuses.add(checkDbQuery(now, "/api/v1/system/health", "SELECT 1"));
         statuses.add(checkRagHealth(now));
 
         return statuses;
     }
 
-    private ApiStatusDto checkAuthLogin(LocalDateTime now) {
+    private ApiStatusDto checkDbQuery(LocalDateTime now, String endpoint, String sql) {
         try {
             long startTime = System.currentTimeMillis();
-            jdbcTemplate.queryForObject("SELECT 1", Integer.class);
+            jdbcTemplate.queryForObject(sql, Integer.class);
             long latency = System.currentTimeMillis() - startTime;
 
             return ApiStatusDto.builder()
-                    .endpoint("/api/v1/auth/login")
+                    .endpoint(endpoint)
                     .status("UP")
                     .latencyMs(latency)
                     .lastChecked(now)
                     .build();
         } catch (Exception ex) {
-            log.error("Auth login API check failed: {}", ex.getMessage());
+            log.error("API check failed for {}: {}", endpoint, ex.getMessage());
             return ApiStatusDto.builder()
-                    .endpoint("/api/v1/auth/login")
-                    .status("DOWN")
-                    .latencyMs(0L)
-                    .lastChecked(now)
-                    .errorMessage(ex.getMessage())
-                    .build();
-        }
-    }
-
-    private ApiStatusDto checkDocumentsUpload(LocalDateTime now) {
-        try {
-            long startTime = System.currentTimeMillis();
-            jdbcTemplate.queryForObject("SELECT 1", Integer.class);
-            long latency = System.currentTimeMillis() - startTime;
-
-            return ApiStatusDto.builder()
-                    .endpoint("/api/v1/documents/upload")
-                    .status("UP")
-                    .latencyMs(latency)
-                    .lastChecked(now)
-                    .build();
-        } catch (Exception ex) {
-            log.error("Documents upload API check failed: {}", ex.getMessage());
-            return ApiStatusDto.builder()
-                    .endpoint("/api/v1/documents/upload")
+                    .endpoint(endpoint)
                     .status("DOWN")
                     .latencyMs(0L)
                     .lastChecked(now)

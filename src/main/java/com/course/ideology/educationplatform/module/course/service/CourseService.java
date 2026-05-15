@@ -177,6 +177,14 @@ public class CourseService {
     }
 
     /**
+     * Check whether a teacher is assigned to a given course (course-level, any class group).
+     */
+    @Transactional(readOnly = true)
+    public boolean isTeacherAssignedToCourse(Long teacherId, Long courseId) {
+        return !teacherCourseClassRepository.findByTeacherIdAndCourseId(teacherId, courseId).isEmpty();
+    }
+
+    /**
      * Check whether a student belongs to the given class group.
      */
     @Transactional(readOnly = true)

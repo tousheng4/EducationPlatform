@@ -97,6 +97,46 @@ class TestScopeGuard:
         assert is_oos is True
 
 
+class TestRagGeneralFallback:
+    def test_rag_generation_insufficient_evidence_uses_general_llm(self, monkeypatch):
+        from app.services import rag_service
+
+        monkeypatch.setattr(rag_service.settings, "minimax_api_key", "test-key")
+        monkeypatch.setattr(rag_service.settings, "minimax_model", "mock-model")
+
+        hits = [
+            {
+                "documentId": 1,
+                "documentTitle": "软件工程课程思政资料",
+                "sectionId": None,
+                "chunkNo": 1,
+                "pageNo": 1,
+                "chunkText": "本资料介绍软件工程课程思政教学设计模型和学情分析。",
+                "score": 0.8,
+            }
+        ]
+
+        answers = [
+            "依据不足，无法作答。提供的课程资料未涉及动态规划算法。",
+            "【非本课资料】未检索到本课程资料依据，以下为大模型通用回答。\n\n动态规划是一种算法设计方法。",
+        ]
+
+        with patch("app.services.rag_service.check_scope", return_value=(False, None)), \
+             patch("app.services.rag_service.search_chunks", return_value=hits), \
+             patch("app.providers.minimax_provider.chat_completion", side_effect=answers):
+            result = rag_service.answer(
+                course_id=1,
+                question="解释一下动态规划",
+                history=[],
+                request_id="req-general-fallback",
+            )
+
+        assert result.response_status == "GENERAL_ANSWER"
+        assert result.citations == []
+        assert "动态规划" in result.answer
+        assert "依据不足，无法作答" not in result.answer
+
+
 # ── Unit tests: response model contract ───────────────────────────────────────
 
 class TestResponseModels:

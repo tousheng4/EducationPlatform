@@ -8,4 +8,9 @@ import java.util.List;
 public interface ChatSessionRepository extends JpaRepository<ChatSession, Long> {
     List<ChatSession> findByUserIdOrderByCreatedAtDesc(Long userId);
     List<ChatSession> findByUserIdAndCourseId(Long userId, Long courseId);
+
+    List<ChatSession> findByCourseIdInOrderByCreatedAtDesc(List<Long> courseIds);
+    List<ChatSession> findByCourseIdInAndClassGroupIdInOrderByCreatedAtDesc(List<Long> courseIds, List<Long> classGroupIds);
+    List<ChatSession> findByCourseIdOrderByCreatedAtDesc(Long courseId);
+    List<ChatSession> findAllByOrderByCreatedAtDesc();
 }

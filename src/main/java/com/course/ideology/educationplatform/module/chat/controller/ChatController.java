@@ -5,6 +5,7 @@ import com.course.ideology.educationplatform.common.security.SecurityUtil;
 import com.course.ideology.educationplatform.common.util.RequestIdUtil;
 import com.course.ideology.educationplatform.module.chat.dto.ChatMessageDto;
 import com.course.ideology.educationplatform.module.chat.dto.ChatMessageResponse;
+import com.course.ideology.educationplatform.module.chat.dto.TeacherChatSessionDto;
 import com.course.ideology.educationplatform.module.chat.entity.ChatMessage;
 import com.course.ideology.educationplatform.module.chat.entity.ChatSession;
 import com.course.ideology.educationplatform.module.chat.service.ChatService;
@@ -45,6 +46,19 @@ public class ChatController {
     public ApiResponse<List<ChatSession>> getSessions(HttpServletRequest request) {
         return ApiResponse.success(
                 chatService.getUserSessions(SecurityUtil.currentUserId()),
+                RequestIdUtil.getRequestId(request));
+    }
+
+    /**
+     * Teacher view: list all chat sessions for courses/classes they are assigned to.
+     * Query param courseId is optional.
+     */
+    @GetMapping("/teacher/sessions")
+    public ApiResponse<List<TeacherChatSessionDto>> getTeacherSessions(
+            @RequestParam(required = false) Long courseId,
+            HttpServletRequest request) {
+        return ApiResponse.success(
+                chatService.getTeacherChatSessions(SecurityUtil.currentUserId(), courseId),
                 RequestIdUtil.getRequestId(request));
     }
 

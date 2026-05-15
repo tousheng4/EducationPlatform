@@ -114,6 +114,30 @@ def test_chat_answer_general_answer_after_scope_guard():
     assert data["traceId"] == trace
 
 
+def test_general_answer_prompt_requires_direct_answer():
+    from app.services import rag_service
+
+    captured = {}
+
+    def fake_chat_completion(messages):
+        captured["messages"] = messages
+        return "【非本课资料】未检索到本课程资料依据，以下为大模型通用回答。\n\n动态规划是一种将复杂问题拆成重叠子问题来求解的方法。"
+
+    with patch("app.providers.minimax_provider.chat_completion", side_effect=fake_chat_completion):
+        answer = rag_service._generate_general_llm(
+            question="解释一下动态规划",
+            history=[],
+            trace_id="trace-general",
+            scenario="no_kb",
+            extra_hint=None,
+        )
+
+    prompt_text = "\n".join(m["content"] for m in captured["messages"])
+    assert "直接回答学生问题" in prompt_text
+    assert "不要只建议查阅资料" in prompt_text
+    assert "大模型通用回答" in answer
+
+
 def test_chat_answer_failed_rag_result():
     trace = str(uuid.uuid4())
     result = RagResult(

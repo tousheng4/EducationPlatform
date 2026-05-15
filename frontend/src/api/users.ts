@@ -29,10 +29,10 @@ export const usersApi = {
     request.post<ApiResponse<User>>('/users', data),
 
   enable: (id: number) =>
-    request.post<ApiResponse<void>>(`/users/${id}/enable`),
+    request.put<ApiResponse<void>>(`/users/${id}/enable`),
 
   disable: (id: number) =>
-    request.post<ApiResponse<void>>(`/users/${id}/disable`),
+    request.put<ApiResponse<void>>(`/users/${id}/disable`),
 
   resetPassword: (id: number, newPassword: string) =>
     request.post<ApiResponse<void>>(`/users/${id}/reset-password`, { newPassword }),

@@ -15,6 +15,8 @@ import com.course.ideology.educationplatform.module.learning.repository.Learning
 import com.course.ideology.educationplatform.common.exception.BusinessException;
 import com.course.ideology.educationplatform.module.course.service.CourseService;
 import com.course.ideology.educationplatform.module.chat.service.ChatService;
+import com.course.ideology.educationplatform.module.resource.entity.KnowledgeDocument;
+import com.course.ideology.educationplatform.module.resource.repository.KnowledgeDocumentRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -46,6 +48,7 @@ class ChatServiceTest {
     @Mock private AiServiceClient aiServiceClient;
     @Mock private AuditLogService auditLogService;
     @Mock private CourseService courseService;
+    @Mock private KnowledgeDocumentRepository knowledgeDocumentRepository;
 
     @InjectMocks
     private ChatService chatService;
@@ -163,6 +166,8 @@ class ChatServiceTest {
         aiResp.setTraceId("trace-ok");
 
         when(aiServiceClient.answerQuestion(any())).thenReturn(aiResp);
+        when(knowledgeDocumentRepository.findAllById(List.of(10L)))
+                .thenReturn(List.of(KnowledgeDocument.builder().id(10L).build()));
         when(citationRepository.saveAll(any())).thenThrow(new RuntimeException("db down"));
 
         ChatMessageResponse result = chatService.sendMessage(10L, 1L, "question", "req-007");
@@ -229,9 +234,45 @@ class ChatServiceTest {
         aiResp.setTraceId("trace-ok");
 
         when(aiServiceClient.answerQuestion(any())).thenReturn(aiResp);
+        when(knowledgeDocumentRepository.findAllById(List.of(10L)))
+                .thenReturn(List.of(KnowledgeDocument.builder().id(10L).build()));
         when(citationRepository.saveAll(any())).thenReturn(List.of());
 
         ChatMessageResponse result = chatService.sendMessage(10L, 1L, "question", "req-005");
+
+        assertEquals(ChatResponseStatus.SUCCESS, result.getResponseStatus());
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<List<CitationRecord>> captor = ArgumentCaptor.forClass(List.class);
+        verify(citationRepository).saveAll(captor.capture());
+        List<CitationRecord> saved = captor.getValue();
+        assertEquals(1, saved.size());
+        assertEquals(10L, saved.get(0).getDocumentId());
+    }
+
+    @Test
+    void sendMessage_successWithStaleDocumentCitation_savesOnlyExistingDocumentCitations() {
+        ChatAnswerResponse.CitationDto staleCitation = new ChatAnswerResponse.CitationDto();
+        staleCitation.setDocumentId(10047L);
+        staleCitation.setQuoteText("stale text from an old vector index");
+        staleCitation.setChunkNo(25);
+
+        ChatAnswerResponse.CitationDto validCitation = new ChatAnswerResponse.CitationDto();
+        validCitation.setDocumentId(10L);
+        validCitation.setQuoteText("current document text");
+        validCitation.setChunkNo(1);
+
+        ChatAnswerResponse aiResp = new ChatAnswerResponse();
+        aiResp.setResponseStatus("SUCCESS");
+        aiResp.setAnswer("Answer backed by at least one current document");
+        aiResp.setCitations(List.of(staleCitation, validCitation));
+        aiResp.setTraceId("trace-stale");
+
+        when(aiServiceClient.answerQuestion(any())).thenReturn(aiResp);
+        when(knowledgeDocumentRepository.findAllById(List.of(10047L, 10L)))
+                .thenReturn(List.of(KnowledgeDocument.builder().id(10L).build()));
+        when(citationRepository.saveAll(any())).thenReturn(List.of());
+
+        ChatMessageResponse result = chatService.sendMessage(10L, 1L, "question", "req-stale");
 
         assertEquals(ChatResponseStatus.SUCCESS, result.getResponseStatus());
         @SuppressWarnings("unchecked")

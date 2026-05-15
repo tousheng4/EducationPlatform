@@ -110,6 +110,14 @@ public class UserService {
         log.info("User enabled: userId={}", userId);
     }
 
+    @Transactional
+    public void resetPassword(Long userId, String newPassword) {
+        User user = findUserOrThrow(userId);
+        user.setPasswordHash(passwordEncoder.encode(newPassword));
+        userRepository.save(user);
+        log.info("Password reset: userId={}", userId);
+    }
+
     private User findUserOrThrow(Long userId) {
         return userRepository.findById(userId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND, "User not found: " + userId));

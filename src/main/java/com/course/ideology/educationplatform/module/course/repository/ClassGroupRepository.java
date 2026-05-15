@@ -7,4 +7,5 @@ import java.util.List;
 
 public interface ClassGroupRepository extends JpaRepository<ClassGroup, Long> {
     List<ClassGroup> findByCourseId(Long courseId);
+    List<ClassGroup> findByIdIn(List<Long> ids);
 }

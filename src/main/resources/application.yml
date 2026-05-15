@@ -8,7 +8,7 @@ spring:
   mandatory-file-encoding: UTF-8
 
   datasource:
-    url: jdbc:sqlserver://${SQLSERVER_HOST:localhost}:${SQLSERVER_PORT:1433};databaseName=${SQLSERVER_DB:education_platform};encrypt=true;trustServerCertificate=true;characterEncoding=UTF-8
+    url: jdbc:sqlserver://${SQLSERVER_HOST:localhost}:${SQLSERVER_PORT:1433};databaseName=${SQLSERVER_DB:course_ideology_platform};encrypt=true;trustServerCertificate=true;characterEncoding=UTF-8
     username: ${SQLSERVER_USERNAME}
     password: ${SQLSERVER_PASSWORD}
     driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
